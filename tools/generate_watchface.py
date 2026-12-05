@@ -472,61 +472,163 @@ def background_xml() -> str:
 DAYS_FR = ["DIM", "LUN", "MAR", "MER", "JEU", "VEN", "SAM"]
 WIN_W, WIN_H = 92, 34          # ouverture du guichet
 WIN_CX, WIN_CY = 336, C        # centre : collé au chiffre 3 (son halo commence à x = 398)
-DATE_TEXT = "#FFA8A6A0"         # blanc « assombri par l'obscurité »
-DATE_TEXT_RGB = (168, 166, 160)
 WIN_FRAME = 4                  # épaisseur du cadre en acier
-WIN_X, WIN_Y = WIN_CX - WIN_W / 2, WIN_CY - WIN_H / 2
+WIN_X, WIN_Y = int(WIN_CX - WIN_W / 2), int(WIN_CY - WIN_H / 2)
+# Deux ouvertures séparées par un pont d'acier : jour (gauche) et date (droite)
+DAY_AP_W, WIN_DIVIDER = 52, 4
+DATE_AP_W = WIN_W - DAY_AP_W - WIN_DIVIDER
+DAY_AP_X, DATE_AP_X = WIN_X, WIN_X + DAY_AP_W + WIN_DIVIDER
+WIN_MARGIN = 6                 # marge de l'image pour l'ombre portée
+DISC_FONT = "LibreBodoni-Bold.ttf"
+DISC_TEXT_RGB = (176, 173, 165)  # blanc « assombri par l'obscurité »
+DAY_SIZE, DATE_SIZE = 21, 23  # impression blanc cassé, tamisée par l'ombre du cadran
+
+
+def _window_canvas():
+    """Origine et taille (px canevas) de l'image du guichet, marge comprise."""
+    x0 = WIN_X - WIN_FRAME - WIN_MARGIN
+    y0 = WIN_Y - WIN_FRAME - WIN_MARGIN
+    return x0, y0, WIN_W + 2 * (WIN_FRAME + WIN_MARGIN), WIN_H + 2 * (WIN_FRAME + WIN_MARGIN)
+
+
+def _window_masks(scale):
+    x0, y0, w, h = _window_canvas()
+    S = scale
+    frame = Image.new("L", (w * S, h * S), 0)
+    fx = (WIN_X - WIN_FRAME - x0) * S
+    fy = (WIN_Y - WIN_FRAME - y0) * S
+    ImageDraw.Draw(frame).rounded_rectangle(
+        (fx, fy, fx + (WIN_W + 2 * WIN_FRAME) * S, fy + (WIN_H + 2 * WIN_FRAME) * S), radius=5 * S, fill=255)
+    aps = Image.new("L", frame.size, 0)
+    ad = ImageDraw.Draw(aps)
+    for ax, aw in ((DAY_AP_X, DAY_AP_W), (DATE_AP_X, DATE_AP_W)):
+        ad.rounded_rectangle(((ax - x0) * S, (WIN_Y - y0) * S, (ax - x0 + aw) * S, (WIN_Y - y0 + WIN_H) * S),
+                             radius=2.5 * S, fill=255)
+    return frame, aps
+
+
+def date_window_base_image() -> Image.Image:
+    """Cadre d'acier sombre à deux ouvertures, biseauté, posé en relief, disque noir dessous."""
+    S = 4
+    frame, aps = _window_masks(S)
+    W, H = frame.size
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    # ombre portée du cadre sur le cadran
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh.putalpha(frame.filter(ImageFilter.GaussianBlur(1.8 * S)).point(lambda v: int(v * 0.9)))
+    img.alpha_composite(sh, (int(1.2 * S), int(2 * S)))
+    # disque de date (noir mat, très légèrement plus clair au centre)
+    disc = Image.new("RGBA", (W, H), (4, 4, 5, 255))
+    glow = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(glow).ellipse((W * 0.15, H * 0.1, W * 0.85, H * 0.9), fill=255)
+    lift = Image.new("RGBA", (W, H), (16, 16, 17, 0))
+    lift.putalpha(glow.filter(ImageFilter.GaussianBlur(10 * S)))
+    disc.alpha_composite(lift)
+    disc.putalpha(aps)
+    img.alpha_composite(disc)
+    # acier : dégradé vertical + biseaux extérieurs et chanfreins intérieurs
+    metal_mask = ImageChops.subtract(frame, aps)
+    steel = _vertical_gradient((W, H), 0, H, [(0.0, (112, 118, 125)), (0.5, (48, 51, 56)), (1.0, (22, 24, 27))])
+    steel = steel.convert("RGBA")
+    steel.putalpha(metal_mask)
+    img.alpha_composite(steel)
+    k = int(1.2 * S)
+    bands = [
+        # arête extérieure : éclairée en haut-gauche, sombre en bas-droite
+        ((150, 156, 163), ImageChops.subtract(frame, _shift(frame, k, k)), 0.75),
+        ((10, 11, 12), ImageChops.subtract(frame, _shift(frame, -k, -k)), 0.8),
+        # chanfrein intérieur : la lèvre basse des ouvertures accroche la lumière
+        ((138, 144, 151), ImageChops.multiply(metal_mask, ImageChops.subtract(_shift(aps, 0, -k), aps)), 0.8),
+        ((8, 9, 10), ImageChops.multiply(metal_mask, ImageChops.subtract(_shift(aps, 0, k), aps)), 0.9),
+    ]
+    for color, m, a in bands:
+        layer = Image.new("RGBA", (W, H), color + (0,))
+        layer.putalpha(m.point(lambda v, a=a: int(v * a)))
+        img.alpha_composite(layer)
+    return img.resize((W // S, H // S), Image.LANCZOS)
+
+
+def date_window_glass_image() -> Image.Image:
+    """Par-dessus l'impression : ombre du cadran sur le disque (profondeur) et reflet du verre."""
+    S = 4
+    frame, aps = _window_masks(S)
+    W, H = frame.size
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    # ombre intérieure : le disque est en retrait sous le cadran (forte en haut, légère sur les côtés)
+    inner = ImageChops.subtract(aps, _shift(aps, 0, int(5 * S)))
+    inner = inner.filter(ImageFilter.GaussianBlur(2.2 * S))
+    sides = ImageChops.subtract(aps, ImageChops.multiply(_shift(aps, int(2 * S), 0), _shift(aps, -int(2 * S), 0)))
+    sides = sides.filter(ImageFilter.GaussianBlur(1.5 * S)).point(lambda v: int(v * 0.6))
+    shade = ImageChops.multiply(ImageChops.lighter(inner, sides), aps)
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    layer.putalpha(shade.point(lambda v: int(min(255, v * 1.1))))
+    img.alpha_composite(layer)
+    # reflet du verre : bande diagonale très légère
+    refl = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(refl).polygon([(W * 0.18, 0), (W * 0.40, 0), (W * 0.22, H), (0, H)], fill=26)
+    refl = ImageChops.multiply(refl.filter(ImageFilter.GaussianBlur(3 * S)), aps)
+    shine = Image.new("RGBA", (W, H), (255, 255, 255, 0))
+    shine.putalpha(refl)
+    img.alpha_composite(shine)
+    return img.resize((W // S, H // S), Image.LANCZOS)
+
+
+def disc_print_image(text: str, width: int, size: float) -> Image.Image:
+    """Impression du disque (jour ou date) : Bodoni, blanc cassé, légèrement adoucie."""
+    S = 4
+    img = Image.new("RGBA", (width * S, WIN_H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    font = ImageFont.truetype(os.path.join(FONTS_DIR, DISC_FONT), int(size * S))
+    l, t, r, b = d.textbbox((0, 0), text, font=font)
+    d.text((width * S / 2 - (l + r) / 2, WIN_H * S / 2 - (t + b) / 2 + 0.5 * S), text, font=font,
+           fill=DISC_TEXT_RGB + (255,))
+    img = img.filter(ImageFilter.GaussianBlur(0.25 * S))  # encre sur disque, pas de netteté « écran »
+    return img.resize((width, WIN_H), Image.LANCZOS)
 
 
 def date_window_xml() -> str:
-    fx, fy = WIN_X - WIN_FRAME, WIN_Y - WIN_FRAME
-    fw, fh = WIN_W + 2 * WIN_FRAME, WIN_H + 2 * WIN_FRAME
-    exprs = "\n".join(
-        f'          <Expression name="dow{i + 1}"><![CDATA[[DAY_OF_WEEK] == {i + 1}]]></Expression>'
-        for i in range(7)
-    )
-
-    def texts(color, suffix):
-        return "\n".join(
-            f"""        <Compare expression="dow{i + 1}">
-          <PartText name="date_{suffix}_{i + 1}" x="{WIN_X:g}" y="{WIN_Y:g}" width="{WIN_W}" height="{WIN_H}">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="{color}">
-                <Template>{day}  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>"""
-            for i, day in enumerate(DAYS_FR)
-        )
-
+    x0, y0, w, h = _window_canvas()
+    day_ex = "\n".join(
+        f'          <Expression name="dow{i}"><![CDATA[[DAY_OF_WEEK] == {i}]]></Expression>' for i in range(1, 8))
+    date_ex = "\n".join(
+        f'          <Expression name="d{n}"><![CDATA[[DAY] == {n}]]></Expression>' for n in range(1, 32))
+    days = "\n".join(
+        f"""        <Compare expression="dow{i}">
+          <Group name="day_g{i}" x="0" y="0" width="{SIZE}" height="{SIZE}">
+            <PartImage name="day_{i}" x="{DAY_AP_X}" y="{WIN_Y}" width="{DAY_AP_W}" height="{WIN_H}">
+              <Image resource="disc_day_{i}"/>
+            </PartImage>
+          </Group>
+        </Compare>""" for i in range(1, 8))
+    dates = "\n".join(
+        f"""        <Compare expression="d{n}">
+          <Group name="date_g{n}" x="0" y="0" width="{SIZE}" height="{SIZE}">
+            <PartImage name="date_{n}" x="{DATE_AP_X}" y="{WIN_Y}" width="{DATE_AP_W}" height="{WIN_H}">
+              <Image resource="disc_date_{n}"/>
+            </PartImage>
+          </Group>
+        </Compare>""" for n in range(1, 32))
     return f"""
-    <!-- Guichet de date à 3 heures -->
-    <PartDraw name="date_window_frame" x="0" y="0" width="{SIZE}" height="{SIZE}">
-      <RoundRectangle x="{fx - 1:g}" y="{fy - 1:g}" width="{fw + 2:g}" height="{fh + 2:g}" cornerRadiusX="6" cornerRadiusY="6">
-        <Fill color="#FF000000"/>
-      </RoundRectangle>
-      <RoundRectangle x="{fx:g}" y="{fy:g}" width="{fw:g}" height="{fh:g}" cornerRadiusX="5" cornerRadiusY="5">
-        <Fill color="#FF2E3136">
-          <LinearGradient startX="{fx:g}" startY="{fy:g}" endX="{fx:g}" endY="{fy + fh:g}"
-              colors="#FF767C83 #FF2E3136 #FF141619" positions="0 0.55 1"/>
-        </Fill>
-      </RoundRectangle>
-      <Variant mode="AMBIENT" target="alpha" value="120"/>
-    </PartDraw>
-    <!-- Fond du guichet : noir uni -->
-    <PartDraw name="date_window_paper" x="0" y="0" width="{SIZE}" height="{SIZE}">
-      <RoundRectangle x="{WIN_X:g}" y="{WIN_Y:g}" width="{WIN_W}" height="{WIN_H}" cornerRadiusX="3" cornerRadiusY="3">
-        <Fill color="#FF000000"/>
-      </RoundRectangle>
-    </PartDraw>
-    <Group name="date_text" x="0" y="0" width="{SIZE}" height="{SIZE}">
+    <!-- Guichet jour + date à 3 heures : cadre acier à deux ouvertures, disque imprimé -->
+    <Group name="date_window" x="0" y="0" width="{SIZE}" height="{SIZE}">
+      <PartImage name="date_window_base" x="{x0}" y="{y0}" width="{w}" height="{h}">
+        <Image resource="date_window"/>
+      </PartImage>
       <Condition>
         <Expressions>
-{exprs}
+{day_ex}
         </Expressions>
-{texts(DATE_TEXT, "day")}
+{days}
       </Condition>
+      <Condition>
+        <Expressions>
+{date_ex}
+        </Expressions>
+{dates}
+      </Condition>
+      <PartImage name="date_window_glass" x="{x0}" y="{y0}" width="{w}" height="{h}">
+        <Image resource="date_glass"/>
+      </PartImage>
       <Variant mode="AMBIENT" target="alpha" value="190"/>
     </Group>"""
 
@@ -595,17 +697,6 @@ def hex_rgba(h: str):
     return (r, g, b, a)
 
 
-def find_font(bold=False):
-    candidates = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-    ]
-    for c in candidates:
-        if os.path.exists(c):
-            return c
-    return None
-
-
 def render_preview(bg=BACKGROUNDS[0], out_size=450) -> Image.Image:
     S = 4
     N = SIZE * S
@@ -628,23 +719,14 @@ def render_preview(bg=BACKGROUNDS[0], out_size=450) -> Image.Image:
     img.alpha_composite(DIAL_TEXT.resize((N, N), Image.LANCZOS))
     img.alpha_composite(numerals_image().resize((N, N), Image.LANCZOS))
 
-    fr = find_font(False)
-    fb = find_font(True)
-    f_date = ImageFont.truetype(fb, 21 * S) if fb else ImageFont.load_default()
-    # guichet de date
-    fx0, fy0 = (WIN_X - WIN_FRAME) * S, (WIN_Y - WIN_FRAME) * S
-    fx1, fy1 = (WIN_X + WIN_W + WIN_FRAME) * S, (WIN_Y + WIN_H + WIN_FRAME) * S
-    d.rounded_rectangle((fx0 - S, fy0 - S, fx1 + S, fy1 + S), radius=6 * S, fill=(0, 0, 0, 255))
-    steps_f = int(fy1 - fy0)
-    for k in range(steps_f):
-        t = k / steps_f
-        v = int(118 - (118 - 46) * min(t / 0.55, 1) - (46 - 20) * max(0, (t - 0.55) / 0.45))
-        d.line((fx0, fy0 + k, fx1, fy0 + k), fill=(v, v + 4, v + 9, 255))
-    frame_mask = Image.new("L", (N, N), 0)
-    ImageDraw.Draw(frame_mask).rounded_rectangle((fx0, fy0, fx1, fy1), radius=5 * S, fill=255)
-    wx0, wy0, wx1, wy1 = WIN_X * S, WIN_Y * S, (WIN_X + WIN_W) * S, (WIN_Y + WIN_H) * S
-    d.rounded_rectangle((wx0, wy0, wx1, wy1), radius=3 * S, fill=(0, 0, 0, 255))
-    d.text((WIN_CX * S, WIN_CY * S), "SAM  5", font=f_date, fill=DATE_TEXT_RGB + (255,), anchor="mm")
+    # guichet de date (samedi 5)
+    x0, y0, w, h = _window_canvas()
+    win = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    win.alpha_composite(WINDOW_BASE)
+    win.alpha_composite(disc_print_image("SAM", DAY_AP_W, DAY_SIZE), (DAY_AP_X - x0, WIN_Y - y0))
+    win.alpha_composite(disc_print_image("5", DATE_AP_W, DATE_SIZE), (DATE_AP_X - x0, WIN_Y - y0))
+    win.alpha_composite(WINDOW_GLASS)
+    img.alpha_composite(win.resize((w * S, h * S), Image.LANCZOS), (x0 * S, y0 * S))
 
     # aiguilles à 10:08:32
     def draw_hand(spec, deg, kind, color=None):
@@ -685,6 +767,8 @@ def render_preview(bg=BACKGROUNDS[0], out_size=450) -> Image.Image:
 
 TAPISSERIE = tapisserie_image()
 DIAL_TEXT = dial_text_image()
+WINDOW_BASE = date_window_base_image()
+WINDOW_GLASS = date_window_glass_image()
 
 
 def main():
@@ -700,6 +784,12 @@ def main():
 
     numerals_image().save(os.path.join(drawable, "numerals.png"))
     DIAL_TEXT.save(os.path.join(drawable, "dial_text.png"))
+    WINDOW_BASE.save(os.path.join(drawable, "date_window.png"))
+    WINDOW_GLASS.save(os.path.join(drawable, "date_glass.png"))
+    for i, day in enumerate(DAYS_FR, start=1):
+        disc_print_image(day, DAY_AP_W, DAY_SIZE).save(os.path.join(drawable, f"disc_day_{i}.png"))
+    for n in range(1, 32):
+        disc_print_image(str(n), DATE_AP_W, DATE_SIZE).save(os.path.join(drawable, f"disc_date_{n}.png"))
     TAPISSERIE.save(os.path.join(drawable, "tapisserie.png"))
 
     with open(os.path.join(raw, "watchface.xml"), "w", encoding="utf-8") as f:

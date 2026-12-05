@@ -73,26 +73,11 @@
       <Variant mode="AMBIENT" target="alpha" value="170"/>
     </PartImage>
 
-    <!-- Guichet de date à 3 heures -->
-    <PartDraw name="date_window_frame" x="0" y="0" width="450" height="450">
-      <RoundRectangle x="285" y="203" width="102" height="44" cornerRadiusX="6" cornerRadiusY="6">
-        <Fill color="#FF000000"/>
-      </RoundRectangle>
-      <RoundRectangle x="286" y="204" width="100" height="42" cornerRadiusX="5" cornerRadiusY="5">
-        <Fill color="#FF2E3136">
-          <LinearGradient startX="286" startY="204" endX="286" endY="246"
-              colors="#FF767C83 #FF2E3136 #FF141619" positions="0 0.55 1"/>
-        </Fill>
-      </RoundRectangle>
-      <Variant mode="AMBIENT" target="alpha" value="120"/>
-    </PartDraw>
-    <!-- Fond du guichet : noir uni -->
-    <PartDraw name="date_window_paper" x="0" y="0" width="450" height="450">
-      <RoundRectangle x="290" y="208" width="92" height="34" cornerRadiusX="3" cornerRadiusY="3">
-        <Fill color="#FF000000"/>
-      </RoundRectangle>
-    </PartDraw>
-    <Group name="date_text" x="0" y="0" width="450" height="450">
+    <!-- Guichet jour + date à 3 heures : cadre acier à deux ouvertures, disque imprimé -->
+    <Group name="date_window" x="0" y="0" width="450" height="450">
+      <PartImage name="date_window_base" x="280" y="198" width="112" height="54">
+        <Image resource="date_window"/>
+      </PartImage>
       <Condition>
         <Expressions>
           <Expression name="dow1"><![CDATA[[DAY_OF_WEEK] == 1]]></Expression>
@@ -104,69 +89,310 @@
           <Expression name="dow7"><![CDATA[[DAY_OF_WEEK] == 7]]></Expression>
         </Expressions>
         <Compare expression="dow1">
-          <PartText name="date_day_1" x="290" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
-                <Template>DIM  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
+          <Group name="day_g1" x="0" y="0" width="450" height="450">
+            <PartImage name="day_1" x="290" y="208" width="52" height="34">
+              <Image resource="disc_day_1"/>
+            </PartImage>
+          </Group>
         </Compare>
         <Compare expression="dow2">
-          <PartText name="date_day_2" x="290" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
-                <Template>LUN  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
+          <Group name="day_g2" x="0" y="0" width="450" height="450">
+            <PartImage name="day_2" x="290" y="208" width="52" height="34">
+              <Image resource="disc_day_2"/>
+            </PartImage>
+          </Group>
         </Compare>
         <Compare expression="dow3">
-          <PartText name="date_day_3" x="290" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
-                <Template>MAR  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
+          <Group name="day_g3" x="0" y="0" width="450" height="450">
+            <PartImage name="day_3" x="290" y="208" width="52" height="34">
+              <Image resource="disc_day_3"/>
+            </PartImage>
+          </Group>
         </Compare>
         <Compare expression="dow4">
-          <PartText name="date_day_4" x="290" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
-                <Template>MER  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
+          <Group name="day_g4" x="0" y="0" width="450" height="450">
+            <PartImage name="day_4" x="290" y="208" width="52" height="34">
+              <Image resource="disc_day_4"/>
+            </PartImage>
+          </Group>
         </Compare>
         <Compare expression="dow5">
-          <PartText name="date_day_5" x="290" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
-                <Template>JEU  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
+          <Group name="day_g5" x="0" y="0" width="450" height="450">
+            <PartImage name="day_5" x="290" y="208" width="52" height="34">
+              <Image resource="disc_day_5"/>
+            </PartImage>
+          </Group>
         </Compare>
         <Compare expression="dow6">
-          <PartText name="date_day_6" x="290" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
-                <Template>VEN  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
+          <Group name="day_g6" x="0" y="0" width="450" height="450">
+            <PartImage name="day_6" x="290" y="208" width="52" height="34">
+              <Image resource="disc_day_6"/>
+            </PartImage>
+          </Group>
         </Compare>
         <Compare expression="dow7">
-          <PartText name="date_day_7" x="290" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
-                <Template>SAM  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
+          <Group name="day_g7" x="0" y="0" width="450" height="450">
+            <PartImage name="day_7" x="290" y="208" width="52" height="34">
+              <Image resource="disc_day_7"/>
+            </PartImage>
+          </Group>
         </Compare>
       </Condition>
+      <Condition>
+        <Expressions>
+          <Expression name="d1"><![CDATA[[DAY] == 1]]></Expression>
+          <Expression name="d2"><![CDATA[[DAY] == 2]]></Expression>
+          <Expression name="d3"><![CDATA[[DAY] == 3]]></Expression>
+          <Expression name="d4"><![CDATA[[DAY] == 4]]></Expression>
+          <Expression name="d5"><![CDATA[[DAY] == 5]]></Expression>
+          <Expression name="d6"><![CDATA[[DAY] == 6]]></Expression>
+          <Expression name="d7"><![CDATA[[DAY] == 7]]></Expression>
+          <Expression name="d8"><![CDATA[[DAY] == 8]]></Expression>
+          <Expression name="d9"><![CDATA[[DAY] == 9]]></Expression>
+          <Expression name="d10"><![CDATA[[DAY] == 10]]></Expression>
+          <Expression name="d11"><![CDATA[[DAY] == 11]]></Expression>
+          <Expression name="d12"><![CDATA[[DAY] == 12]]></Expression>
+          <Expression name="d13"><![CDATA[[DAY] == 13]]></Expression>
+          <Expression name="d14"><![CDATA[[DAY] == 14]]></Expression>
+          <Expression name="d15"><![CDATA[[DAY] == 15]]></Expression>
+          <Expression name="d16"><![CDATA[[DAY] == 16]]></Expression>
+          <Expression name="d17"><![CDATA[[DAY] == 17]]></Expression>
+          <Expression name="d18"><![CDATA[[DAY] == 18]]></Expression>
+          <Expression name="d19"><![CDATA[[DAY] == 19]]></Expression>
+          <Expression name="d20"><![CDATA[[DAY] == 20]]></Expression>
+          <Expression name="d21"><![CDATA[[DAY] == 21]]></Expression>
+          <Expression name="d22"><![CDATA[[DAY] == 22]]></Expression>
+          <Expression name="d23"><![CDATA[[DAY] == 23]]></Expression>
+          <Expression name="d24"><![CDATA[[DAY] == 24]]></Expression>
+          <Expression name="d25"><![CDATA[[DAY] == 25]]></Expression>
+          <Expression name="d26"><![CDATA[[DAY] == 26]]></Expression>
+          <Expression name="d27"><![CDATA[[DAY] == 27]]></Expression>
+          <Expression name="d28"><![CDATA[[DAY] == 28]]></Expression>
+          <Expression name="d29"><![CDATA[[DAY] == 29]]></Expression>
+          <Expression name="d30"><![CDATA[[DAY] == 30]]></Expression>
+          <Expression name="d31"><![CDATA[[DAY] == 31]]></Expression>
+        </Expressions>
+        <Compare expression="d1">
+          <Group name="date_g1" x="0" y="0" width="450" height="450">
+            <PartImage name="date_1" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_1"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d2">
+          <Group name="date_g2" x="0" y="0" width="450" height="450">
+            <PartImage name="date_2" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_2"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d3">
+          <Group name="date_g3" x="0" y="0" width="450" height="450">
+            <PartImage name="date_3" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_3"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d4">
+          <Group name="date_g4" x="0" y="0" width="450" height="450">
+            <PartImage name="date_4" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_4"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d5">
+          <Group name="date_g5" x="0" y="0" width="450" height="450">
+            <PartImage name="date_5" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_5"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d6">
+          <Group name="date_g6" x="0" y="0" width="450" height="450">
+            <PartImage name="date_6" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_6"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d7">
+          <Group name="date_g7" x="0" y="0" width="450" height="450">
+            <PartImage name="date_7" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_7"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d8">
+          <Group name="date_g8" x="0" y="0" width="450" height="450">
+            <PartImage name="date_8" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_8"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d9">
+          <Group name="date_g9" x="0" y="0" width="450" height="450">
+            <PartImage name="date_9" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_9"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d10">
+          <Group name="date_g10" x="0" y="0" width="450" height="450">
+            <PartImage name="date_10" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_10"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d11">
+          <Group name="date_g11" x="0" y="0" width="450" height="450">
+            <PartImage name="date_11" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_11"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d12">
+          <Group name="date_g12" x="0" y="0" width="450" height="450">
+            <PartImage name="date_12" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_12"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d13">
+          <Group name="date_g13" x="0" y="0" width="450" height="450">
+            <PartImage name="date_13" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_13"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d14">
+          <Group name="date_g14" x="0" y="0" width="450" height="450">
+            <PartImage name="date_14" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_14"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d15">
+          <Group name="date_g15" x="0" y="0" width="450" height="450">
+            <PartImage name="date_15" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_15"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d16">
+          <Group name="date_g16" x="0" y="0" width="450" height="450">
+            <PartImage name="date_16" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_16"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d17">
+          <Group name="date_g17" x="0" y="0" width="450" height="450">
+            <PartImage name="date_17" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_17"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d18">
+          <Group name="date_g18" x="0" y="0" width="450" height="450">
+            <PartImage name="date_18" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_18"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d19">
+          <Group name="date_g19" x="0" y="0" width="450" height="450">
+            <PartImage name="date_19" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_19"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d20">
+          <Group name="date_g20" x="0" y="0" width="450" height="450">
+            <PartImage name="date_20" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_20"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d21">
+          <Group name="date_g21" x="0" y="0" width="450" height="450">
+            <PartImage name="date_21" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_21"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d22">
+          <Group name="date_g22" x="0" y="0" width="450" height="450">
+            <PartImage name="date_22" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_22"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d23">
+          <Group name="date_g23" x="0" y="0" width="450" height="450">
+            <PartImage name="date_23" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_23"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d24">
+          <Group name="date_g24" x="0" y="0" width="450" height="450">
+            <PartImage name="date_24" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_24"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d25">
+          <Group name="date_g25" x="0" y="0" width="450" height="450">
+            <PartImage name="date_25" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_25"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d26">
+          <Group name="date_g26" x="0" y="0" width="450" height="450">
+            <PartImage name="date_26" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_26"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d27">
+          <Group name="date_g27" x="0" y="0" width="450" height="450">
+            <PartImage name="date_27" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_27"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d28">
+          <Group name="date_g28" x="0" y="0" width="450" height="450">
+            <PartImage name="date_28" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_28"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d29">
+          <Group name="date_g29" x="0" y="0" width="450" height="450">
+            <PartImage name="date_29" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_29"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d30">
+          <Group name="date_g30" x="0" y="0" width="450" height="450">
+            <PartImage name="date_30" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_30"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="d31">
+          <Group name="date_g31" x="0" y="0" width="450" height="450">
+            <PartImage name="date_31" x="346" y="208" width="36" height="34">
+              <Image resource="disc_date_31"/>
+            </PartImage>
+          </Group>
+        </Compare>
+      </Condition>
+      <PartImage name="date_window_glass" x="280" y="198" width="112" height="54">
+        <Image resource="date_glass"/>
+      </PartImage>
       <Variant mode="AMBIENT" target="alpha" value="190"/>
     </Group>
 

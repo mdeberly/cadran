@@ -18,7 +18,7 @@ L'APK de la montre est aussi embarqué dans l'app téléphone (bouton « Envoyer
 - Chiffres et aiguilles heures/minutes bleu luminescent avec halo, sertis d'un contour métallique sombre biseauté
 - Fond noir « tapisserie » : grille de petits carrés en relief pyramidal séparés par des sillons
 - 12 index des heures en acier appliqués en relief contre le bord (biseau, ombre portée, insert luminescent sur la moitié côté bord) ; graduations des minutes en bleu luminescent
-- Guichet de date à 3 heures, contre le chiffre 3 : fond noir uni, texte blanc tamisé, jour en français sur 3 lettres + date (« SAM  5 »)
+- Guichet jour + date à 3 heures, contre le chiffre 3 : cadre acier sombre à deux ouvertures séparées par un pont, disque noir imprimé en Bodoni blanc tamisé (« SAM » | « 5 »), ombre du cadran sur le disque et reflet du verre
 - Inscriptions : monogramme doré appliqué « M.D. » et « 1986 » sous le 12, « CHRONOMÈTRE / AUTOMATIQUE » au-dessus du 6
 - Uniquement heures, minutes, secondes : aucune complication
 - Personnalisable sur la montre ou dans Galaxy Wearable :
@@ -62,4 +62,4 @@ destinée à la publication sur le Play Store.
 
 ## Licences
 
-Polices Quicksand, Great Vibes, Michroma et Saira : SIL Open Font License 1.1 (`tools/fonts/OFL-*.txt`).
+Polices Quicksand, Great Vibes, Michroma, Saira et Libre Bodoni : SIL Open Font License 1.1 (`tools/fonts/OFL-*.txt`).
