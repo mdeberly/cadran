@@ -20,6 +20,8 @@ from xml.sax.saxutils import escape
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import random
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WF_RES = os.path.join(ROOT, "watchface", "src", "main", "res")
 MOBILE_RES = os.path.join(ROOT, "mobile", "src", "main", "res")
@@ -124,7 +126,9 @@ def hand_xml(tag: str, spec, tint: str | None = None, extra: str = "", pad: int 
 FONTS_DIR = os.path.join(ROOT, "tools", "fonts")
 NUMERAL_FONT = os.path.join(FONTS_DIR, "Quicksand-SemiBold.ttf")
 NUMERAL_SIZE = 46        # taille de police sur le canevas 450 px
-NUMERAL_RADIUS = 164     # distance du centre au centre de chaque chiffre
+NUMERAL_OUTER = 206      # rayon max atteint par le contour de chaque chiffre (au plus près du bord)
+TICK_R0, TICK_R1 = 211, 218  # graduations des minutes (index des heures supprimés)
+TICK_WIDTH = 2.4
 NUMERAL_COLOR = LUME  # même matière luminescente que les aiguilles
 
 
@@ -134,21 +138,45 @@ def numerals_image() -> Image.Image:
     img = Image.new("RGBA", (SIZE * scale, SIZE * scale), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     font = ImageFont.truetype(NUMERAL_FONT, NUMERAL_SIZE * scale)
+
+    # Graduations des minutes (pas aux heures), même matière luminescente
+    for i in range(60):
+        if i % 5 == 0:
+            continue
+        x0, y0 = polar(TICK_R0, i * 6)
+        x1, y1 = polar(TICK_R1, i * 6)
+        w = TICK_WIDTH * scale
+        d.line((x0 * scale, y0 * scale, x1 * scale, y1 * scale), fill=NUMERAL_COLOR, width=int(w))
+        for px, py in ((x0, y0), (x1, y1)):
+            d.ellipse((px * scale - w / 2, py * scale - w / 2, px * scale + w / 2, py * scale + w / 2), fill=NUMERAL_COLOR)
+
     for n in range(1, 13):
-        cx, cy = polar(NUMERAL_RADIUS, n * 30)
         txt = str(n)
         l, t, r, b = d.textbbox((0, 0), txt, font=font)
-        # centrage optique sur la boîte englobante réelle des chiffres
-        x = cx * scale - (l + r) / 2
-        y = cy * scale - (t + b) / 2
-        d.text((x, y), txt, font=font, fill=NUMERAL_COLOR)
+        # Masque du chiffre, centré sur sa boîte englobante
+        gw, gh = r - l, b - t
+        glyph = Image.new("L", (gw + 4, gh + 4), 0)
+        ImageDraw.Draw(glyph).text((2 - l, 2 - t), txt, font=font, fill=255)
+        ys, xs = np.nonzero(np.asarray(glyph) > 64)
+        ox = xs - (gw + 4) / 2
+        oy = ys - (gh + 4) / 2
+        ux, uy = math.sin(math.radians(n * 30)), -math.cos(math.radians(n * 30))
+        # Rayon tel que le point le plus éloigné du chiffre touche exactement NUMERAL_OUTER
+        lo, hi = 0.0, NUMERAL_OUTER * scale
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            far = np.sqrt((ox + ux * mid) ** 2 + (oy + uy * mid) ** 2).max()
+            lo, hi = (mid, hi) if far < NUMERAL_OUTER * scale else (lo, mid)
+        cx = C * scale + ux * lo
+        cy = C * scale + uy * lo
+        d.text((cx - (gw + 4) / 2 + 2 - l, cy - (gh + 4) / 2 + 2 - t), txt, font=font, fill=NUMERAL_COLOR)
     img = add_glow(img, radius=4 * scale)
     return img.resize((SIZE, SIZE), Image.LANCZOS)
 
 
 def numerals_xml() -> str:
     return f"""
-    <!-- Chiffres 1 à 12 -->
+    <!-- Chiffres 1 à 12 et graduations des minutes, luminescents -->
     <PartImage name="numerals" x="0" y="0" width="{SIZE}" height="{SIZE}">
       <Image resource="numerals"/>
       <Variant mode="AMBIENT" target="alpha" value="170"/>
@@ -203,43 +231,6 @@ def tapisserie_image(size: int = SIZE, cell: float = 15.0) -> Image.Image:
 def polar(r: float, deg: float):
     a = math.radians(deg)
     return C + r * math.sin(a), C - r * math.cos(a)
-
-
-def ticks_xml() -> str:
-    minor, major, quarter = [], [], []
-    for i in range(60):
-        deg = i * 6
-        if i % 15 == 0:
-            r0, r1, bucket = 192, 214, quarter
-        elif i % 5 == 0:
-            r0, r1, bucket = 197, 214, major
-        else:
-            r0, r1, bucket = 204, 214, minor
-        x0, y0 = polar(r0, deg)
-        x1, y1 = polar(r1, deg)
-        bucket.append((x0, y0, x1, y1))
-
-    def lines(items, color, thick, cap):
-        return "\n".join(
-            f'      <Line startX="{a:.2f}" startY="{b:.2f}" endX="{c:.2f}" endY="{d:.2f}">'
-            f'<Stroke color="{color}" thickness="{thick}" cap="{cap}"/></Line>'
-            for a, b, c, d in items
-        )
-
-    return f"""
-    <!-- Graduations -->
-    <PartDraw name="minute_ticks" x="0" y="0" width="{SIZE}" height="{SIZE}">
-{lines(minor, "#FF6B6B6B", 2, "ROUND")}
-      <Variant mode="AMBIENT" target="alpha" value="0"/>
-    </PartDraw>
-    <PartDraw name="hour_ticks" x="0" y="0" width="{SIZE}" height="{SIZE}">
-{lines(major, "#FFF2F2F2", 5, "ROUND")}
-      <Variant mode="AMBIENT" target="alpha" value="150"/>
-    </PartDraw>
-    <PartDraw name="quarter_ticks" x="0" y="0" width="{SIZE}" height="{SIZE}">
-{lines(quarter, ACCENT, 8, "ROUND")}
-      <Variant mode="AMBIENT" target="alpha" value="170"/>
-    </PartDraw>"""
 
 
 def background_xml() -> str:
@@ -403,7 +394,6 @@ def watchface_xml() -> str:
 {user_configs_xml()}
   <Scene backgroundColor="#FF000000">
 {background_xml()}
-{ticks_xml()}
 {numerals_xml()}
 {date_window_xml()}
 {hands_xml()}
@@ -456,21 +446,6 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
         d.ellipse((N / 2 - r, N / 2 - r, N / 2 + r, N / 2 + r), fill=col)
     d.ellipse((4 * S, 4 * S, N - 4 * S, N - 4 * S), outline=accent_dim, width=3 * S)
 
-    def line(r0, r1, deg, color, w):
-        x0, y0 = polar(r0, deg)
-        x1, y1 = polar(r1, deg)
-        d.line((x0 * S, y0 * S, x1 * S, y1 * S), fill=color, width=int(w * S))
-        for (px, py) in ((x0, y0), (x1, y1)):
-            rr = w * S / 2
-            d.ellipse((px * S - rr, py * S - rr, px * S + rr, py * S + rr), fill=color)
-
-    for i in range(60):
-        if i % 15 == 0:
-            line(192, 214, i * 6, accent, 8)
-        elif i % 5 == 0:
-            line(197, 214, i * 6, (242, 242, 242, 255), 5)
-        else:
-            line(204, 214, i * 6, (107, 107, 107, 255), 2)
 
     img.alpha_composite(numerals_image().resize((N, N), Image.LANCZOS))
 
