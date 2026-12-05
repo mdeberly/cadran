@@ -17,7 +17,8 @@ import math
 import os
 from xml.sax.saxutils import escape
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import random
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WF_RES = os.path.join(ROOT, "watchface", "src", "main", "res")
@@ -37,8 +38,9 @@ THEMES = [
     ("6", "theme_white", "#FFFFFFFF", "#FF3A3A3A"),
 ]
 
-# Fonds : (id, clé de chaîne, couleur centre, couleur bord)
+# Fonds : (id, clé de chaîne, couleur centre, couleur bord) ; couleurs None = image « tapisserie »
 BACKGROUNDS = [
+    ("3", "bg_tapisserie", None, None),
     ("0", "bg_black", "#FF1C1C1E", "#FF000000"),
     ("1", "bg_graphite", "#FF33373E", "#FF0E1013"),
     ("2", "bg_navy", "#FF1A2A4F", "#FF03060E"),
@@ -124,21 +126,27 @@ def inlay_image(width: int, tip: int, start: int) -> Image.Image:
 # --------------------------------------------------------------------------
 # Chiffres 1 à 12 (police Quicksand semi-grasse, licence OFL, voir tools/fonts)
 # --------------------------------------------------------------------------
-NUMERAL_FONT = os.path.join(ROOT, "tools", "fonts", "Quicksand-SemiBold.ttf")
-NUMERAL_SIZE = 46        # taille de police sur le canevas 450 px
+FONTS_DIR = os.path.join(ROOT, "tools", "fonts")
+EASTERN_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+# Styles de chiffres : (id, clé de chaîne, ressource, police, taille, chiffres orientaux ?)
+NUMERAL_STYLES = [
+    ("0", "num_eastern", "numerals_eastern", os.path.join(FONTS_DIR, "ReadexPro-Medium-Arabic.ttf"), 44, True),
+    ("1", "num_western", "numerals_western", os.path.join(FONTS_DIR, "Quicksand-SemiBold.ttf"), 46, False),
+]
 NUMERAL_RADIUS = 164     # distance du centre au centre de chaque chiffre
 NUMERAL_COLOR = (236, 236, 226, 255)  # blanc cassé « luminescent »
 
 
-def numerals_image() -> Image.Image:
+def numerals_image(style=NUMERAL_STYLES[0]) -> Image.Image:
     """Calque transparent 450 x 450 contenant les 12 chiffres, droits, autour du cadran."""
+    _sid, _key, _res, font_path, size, eastern = style
     scale = 4
     img = Image.new("RGBA", (SIZE * scale, SIZE * scale), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    font = ImageFont.truetype(NUMERAL_FONT, NUMERAL_SIZE * scale)
+    font = ImageFont.truetype(font_path, size * scale)
     for n in range(1, 13):
         cx, cy = polar(NUMERAL_RADIUS, n * 30)
-        txt = str(n)
+        txt = str(n).translate(EASTERN_DIGITS) if eastern else str(n)
         l, t, r, b = d.textbbox((0, 0), txt, font=font)
         # centrage optique sur la boîte englobante réelle des chiffres
         x = cx * scale - (l + r) / 2
@@ -148,12 +156,64 @@ def numerals_image() -> Image.Image:
 
 
 def numerals_xml() -> str:
+    opts = "\n".join(
+        f"""      <ListOption id="{sid}">
+        <Group name="numerals_group_{sid}" x="0" y="0" width="{SIZE}" height="{SIZE}">
+          <PartImage name="{res}" x="0" y="0" width="{SIZE}" height="{SIZE}">
+            <Image resource="{res}"/>
+          </PartImage>
+          <Variant mode="AMBIENT" target="alpha" value="170"/>
+        </Group>
+      </ListOption>"""
+        for sid, _key, res, *_ in NUMERAL_STYLES
+    )
     return f"""
-    <!-- Chiffres 1 à 12 -->
-    <PartImage name="numerals" x="0" y="0" width="{SIZE}" height="{SIZE}">
-      <Image resource="numerals"/>
-      <Variant mode="AMBIENT" target="alpha" value="170"/>
-    </PartImage>"""
+    <!-- Chiffres 1 à 12 (arabes orientaux ou occidentaux, au choix) -->
+    <ListConfiguration id="numerals">
+{opts}
+    </ListConfiguration>"""
+
+
+# --------------------------------------------------------------------------
+# Fond « tapisserie » : grille de petits carrés pyramidaux séparés par des sillons
+# --------------------------------------------------------------------------
+def tapisserie_image(size: int = SIZE, cell: float = 15.0) -> Image.Image:
+    scale = 4
+    N = size * scale
+    c = cell * scale
+    g = 2.0 * scale  # largeur du sillon
+    img = Image.new("RGB", (N, N), (5, 5, 6))
+    d = ImageDraw.Draw(img)
+    n = int(math.ceil(size / cell)) + 1
+    off = (size / 2) % cell * scale - c  # une intersection de sillons au centre du cadran
+    rnd = random.Random(1)
+    for i in range(n + 1):
+        for j in range(n + 1):
+            x0, y0 = off + i * c + g / 2, off + j * c + g / 2
+            x1, y1 = x0 + c - g, y0 + c - g
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            t = (c - g) * 0.26  # demi-côté du sommet plat
+            a, b, cc, dd = (cx - t, cy - t), (cx + t, cy - t), (cx + t, cy + t), (cx - t, cy + t)
+            jit = rnd.randint(-2, 2)
+
+            def col(v):
+                return (v + jit, v + jit, v + jit + 2)
+
+            d.polygon([(x0, y0), (x1, y0), b, a], fill=col(74))   # facette haute, éclairée
+            d.polygon([(x0, y0), a, dd, (x0, y1)], fill=col(50))  # gauche
+            d.polygon([(x1, y0), (x1, y1), cc, b], fill=col(28))  # droite
+            d.polygon([(x0, y1), dd, cc, (x1, y1)], fill=col(17)) # basse
+            d.polygon([a, b, cc, dd], fill=col(40))               # sommet plat
+    img = img.filter(ImageFilter.GaussianBlur(scale * 0.35)).resize((size, size), Image.LANCZOS)
+    # reflet diagonal doux (haut-gauche) et vignettage vers le bord
+    shade = Image.new("L", (size, size))
+    px = shade.load()
+    for y in range(size):
+        for x in range(size):
+            r = math.hypot(x - size / 2, y - size / 2) / (size / 2)
+            diag = ((size - x) + (size - y)) / (2 * size)
+            px[x, y] = int(255 * max(0.0, min(1.0, (0.6 + 0.6 * diag) * (1 - 0.45 * r * r))))
+    return Image.composite(img, Image.new("RGB", (size, size), (0, 0, 0)), shade)
 
 
 # --------------------------------------------------------------------------
@@ -204,15 +264,21 @@ def ticks_xml() -> str:
 def background_xml() -> str:
     opts = []
     for bid, _key, center, edge in BACKGROUNDS:
-        opts.append(f"""      <ListOption id="{bid}">
-        <Group name="background_{bid}" x="0" y="0" width="{SIZE}" height="{SIZE}">
-          <PartDraw name="bg_fill_{bid}" x="0" y="0" width="{SIZE}" height="{SIZE}">
+        if center is None:
+            fill = f"""          <PartImage name="bg_tapisserie" x="0" y="0" width="{SIZE}" height="{SIZE}">
+            <Image resource="tapisserie"/>
+          </PartImage>"""
+        else:
+            fill = f"""          <PartDraw name="bg_fill_{bid}" x="0" y="0" width="{SIZE}" height="{SIZE}">
             <Ellipse x="0" y="0" width="{SIZE}" height="{SIZE}">
               <Fill color="#FF000000">
                 <RadialGradient centerX="{C:g}" centerY="{C:g}" radius="{C:g}" colors="{center} {edge}" positions="0 1"/>
               </Fill>
             </Ellipse>
-          </PartDraw>
+          </PartDraw>"""
+        opts.append(f"""      <ListOption id="{bid}">
+        <Group name="background_{bid}" x="0" y="0" width="{SIZE}" height="{SIZE}">
+{fill}
           <PartDraw name="bg_ring_{bid}" x="0" y="0" width="{SIZE}" height="{SIZE}">
             <Ellipse x="4" y="4" width="{SIZE - 8}" height="{SIZE - 8}">
               <Stroke color="{ACCENT_DIM}" thickness="3"/>
@@ -372,12 +438,16 @@ def user_configs_xml() -> str:
         f'      <ColorOption id="{tid}" displayName="{key}" colors="{a} {b}"/>' for tid, key, a, b in THEMES
     )
     bgs = "\n".join(f'      <ListOption id="{bid}" displayName="{key}"/>' for bid, key, *_ in BACKGROUNDS)
+    nums = "\n".join(f'      <ListOption id="{sid}" displayName="{key}"/>' for sid, key, *_ in NUMERAL_STYLES)
     return f"""  <UserConfigurations>
     <ColorConfiguration id="themeColor" displayName="config_color" defaultValue="0">
 {colors}
     </ColorConfiguration>
-    <ListConfiguration id="background" displayName="config_background" defaultValue="0">
+    <ListConfiguration id="background" displayName="config_background" defaultValue="3">
 {bgs}
+    </ListConfiguration>
+    <ListConfiguration id="numerals" displayName="config_numerals" defaultValue="0">
+{nums}
     </ListConfiguration>
     <BooleanConfiguration id="showSeconds" displayName="config_seconds" defaultValue="TRUE"/>
   </UserConfigurations>"""
@@ -427,16 +497,20 @@ def find_font(bold=False):
     return None
 
 
-def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Image:
+def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], numerals=NUMERAL_STYLES[0], out_size=450) -> Image.Image:
     S = 4
     N = SIZE * S
     accent = hex_rgba(theme[2])
     accent_dim = hex_rgba(theme[3])
     img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    # fond radial
-    c0, c1 = hex_rgba(bg[2]), hex_rgba(bg[3])
-    steps = 120
+    # fond : tapisserie ou dégradé radial
+    if bg[2] is None:
+        img.paste(TAPISSERIE.resize((N, N), Image.LANCZOS).convert("RGBA"), (0, 0))
+        steps = 0
+    else:
+        c0, c1 = hex_rgba(bg[2]), hex_rgba(bg[3])
+        steps = 120
     for i in range(steps, 0, -1):
         t = i / steps
         col = tuple(int(c0[k] + (c1[k] - c0[k]) * t) for k in range(3)) + (255,)
@@ -460,7 +534,7 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
         else:
             line(204, 214, i * 6, (107, 107, 107, 255), 2)
 
-    img.alpha_composite(numerals_image().resize((N, N), Image.LANCZOS))
+    img.alpha_composite(numerals_image(numerals).resize((N, N), Image.LANCZOS))
 
     fr = find_font(False)
     fb = find_font(True)
@@ -534,6 +608,9 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
     return out.resize((out_size, out_size), Image.LANCZOS)
 
 
+TAPISSERIE = tapisserie_image()
+
+
 def main():
     drawable = os.path.join(WF_RES, "drawable-nodpi")
     raw = os.path.join(WF_RES, "raw")
@@ -547,13 +624,21 @@ def main():
     inlay_image(HOUR_INLAY[1], HOUR_INLAY[2], -HOUR_INLAY[3]).save(os.path.join(drawable, HOUR_INLAY[0] + ".png"))
     inlay_image(MINUTE_INLAY[1], MINUTE_INLAY[2], -MINUTE_INLAY[3]).save(os.path.join(drawable, MINUTE_INLAY[0] + ".png"))
 
-    numerals_image().save(os.path.join(drawable, "numerals.png"))
+    for style in NUMERAL_STYLES:
+        numerals_image(style).save(os.path.join(drawable, style[2] + ".png"))
+    TAPISSERIE.save(os.path.join(drawable, "tapisserie.png"))
+    old = os.path.join(drawable, "numerals.png")
+    if os.path.exists(old):
+        os.remove(old)
 
     with open(os.path.join(raw, "watchface.xml"), "w", encoding="utf-8") as f:
         f.write(watchface_xml())
 
     render_preview(out_size=300).save(os.path.join(drawable, "preview.png"))
     render_preview(out_size=600).save(os.path.join(mobile_drawable, "watchface_preview.png"))
+    render_preview(numerals=NUMERAL_STYLES[1], out_size=600).save(
+        os.path.join(mobile_drawable, "watchface_preview_western.png")
+    )
     # Aperçus de chaque thème pour l'app téléphone
     for tid, key, *_ in THEMES:
         render_preview(theme=THEMES[int(tid)], out_size=240).save(

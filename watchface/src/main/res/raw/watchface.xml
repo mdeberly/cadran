@@ -13,16 +13,34 @@
       <ColorOption id="5" displayName="theme_gold" colors="#FFE6C068 #FF4D3D16"/>
       <ColorOption id="6" displayName="theme_white" colors="#FFFFFFFF #FF3A3A3A"/>
     </ColorConfiguration>
-    <ListConfiguration id="background" displayName="config_background" defaultValue="0">
+    <ListConfiguration id="background" displayName="config_background" defaultValue="3">
+      <ListOption id="3" displayName="bg_tapisserie"/>
       <ListOption id="0" displayName="bg_black"/>
       <ListOption id="1" displayName="bg_graphite"/>
       <ListOption id="2" displayName="bg_navy"/>
+    </ListConfiguration>
+    <ListConfiguration id="numerals" displayName="config_numerals" defaultValue="0">
+      <ListOption id="0" displayName="num_eastern"/>
+      <ListOption id="1" displayName="num_western"/>
     </ListConfiguration>
     <BooleanConfiguration id="showSeconds" displayName="config_seconds" defaultValue="TRUE"/>
   </UserConfigurations>
   <Scene backgroundColor="#FF000000">
     <!-- Fond (personnalisable) -->
     <ListConfiguration id="background">
+      <ListOption id="3">
+        <Group name="background_3" x="0" y="0" width="450" height="450">
+          <PartImage name="bg_tapisserie" x="0" y="0" width="450" height="450">
+            <Image resource="tapisserie"/>
+          </PartImage>
+          <PartDraw name="bg_ring_3" x="0" y="0" width="450" height="450">
+            <Ellipse x="4" y="4" width="442" height="442">
+              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="3"/>
+            </Ellipse>
+          </PartDraw>
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+        </Group>
+      </ListOption>
       <ListOption id="0">
         <Group name="background_0" x="0" y="0" width="450" height="450">
           <PartDraw name="bg_fill_0" x="0" y="0" width="450" height="450">
@@ -147,11 +165,25 @@
       <Variant mode="AMBIENT" target="alpha" value="170"/>
     </PartDraw>
 
-    <!-- Chiffres 1 à 12 -->
-    <PartImage name="numerals" x="0" y="0" width="450" height="450">
-      <Image resource="numerals"/>
-      <Variant mode="AMBIENT" target="alpha" value="170"/>
-    </PartImage>
+    <!-- Chiffres 1 à 12 (arabes orientaux ou occidentaux, au choix) -->
+    <ListConfiguration id="numerals">
+      <ListOption id="0">
+        <Group name="numerals_group_0" x="0" y="0" width="450" height="450">
+          <PartImage name="numerals_eastern" x="0" y="0" width="450" height="450">
+            <Image resource="numerals_eastern"/>
+          </PartImage>
+          <Variant mode="AMBIENT" target="alpha" value="170"/>
+        </Group>
+      </ListOption>
+      <ListOption id="1">
+        <Group name="numerals_group_1" x="0" y="0" width="450" height="450">
+          <PartImage name="numerals_western" x="0" y="0" width="450" height="450">
+            <Image resource="numerals_western"/>
+          </PartImage>
+          <Variant mode="AMBIENT" target="alpha" value="170"/>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
 
     <!-- Date : « SAM. 5 » -->
     <PartText name="date" x="125" y="94" width="200" height="34">

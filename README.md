@@ -13,12 +13,15 @@ L'APK de la montre est aussi embarqué dans l'app téléphone (bouton « Envoyer
 
 ## Le cadran
 
-- Analogique, 12 chiffres en police arrondie (Quicksand semi‑grasse), graduations minutes / heures
+- Analogique, 12 chiffres arabes orientaux (١ ٢ ٣ … ١٢, police Readex Pro) ou occidentaux (1 2 3 … 12, police Quicksand), au choix
+- Fond noir « tapisserie » : grille de petits carrés en relief pyramidal séparés par des sillons
+- Graduations minutes / heures
 - Date (jour de la semaine + numéro)
 - 3 complications modifiables (par défaut : batterie, pas, lever/coucher du soleil)
 - Personnalisable sur la montre ou dans Galaxy Wearable :
   - 7 couleurs d'accent (orange, bleu, vert, rouge, violet, or, blanc)
-  - 3 fonds (noir, graphite, bleu nuit)
+  - 4 fonds (tapisserie noire, noir, graphite, bleu nuit)
+  - chiffres arabes orientaux ou occidentaux
   - trotteuse activable/désactivable
 - Mode Always On Display allégé (fond, graduations des minutes et trotteuse masqués)
 
@@ -58,4 +61,4 @@ destinée à la publication sur le Play Store.
 
 ## Licences
 
-Police Quicksand : SIL Open Font License 1.1 (`tools/fonts/OFL-Quicksand.txt`).
+Polices Quicksand et Readex Pro : SIL Open Font License 1.1 (`tools/fonts/OFL-*.txt`).

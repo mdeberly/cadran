@@ -21,4 +21,8 @@
     <string name="comp_left">Gauche</string>
     <string name="comp_right">Droite</string>
     <string name="comp_bottom">Bas</string>
+    <string name="bg_tapisserie">Tapisserie noire</string>
+    <string name="config_numerals">Chiffres</string>
+    <string name="num_eastern">Arabes orientaux (١٢)</string>
+    <string name="num_western">Arabes occidentaux (12)</string>
 </resources>

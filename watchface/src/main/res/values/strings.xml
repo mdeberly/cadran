@@ -21,4 +21,8 @@
     <string name="comp_left">Left</string>
     <string name="comp_right">Right</string>
     <string name="comp_bottom">Bottom</string>
+    <string name="bg_tapisserie">Black tapestry</string>
+    <string name="config_numerals">Numerals</string>
+    <string name="num_eastern">Eastern Arabic (١٢)</string>
+    <string name="num_western">Western Arabic (12)</string>
 </resources>
