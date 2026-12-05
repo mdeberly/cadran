@@ -53,9 +53,9 @@ ACCENT_DIM = "[CONFIGURATION.themeColor.1]"
 
 # Géométrie des aiguilles : (fichier, largeur, longueur vers la pointe, longueur de queue)
 # Aiguilles « glaive » : étroites au centre, s'élargissant jusqu'aux 2/3 puis pointe effilée.
-HOUR = ("hand_hour", 26, 122, 20)
-MINUTE = ("hand_minute", 22, 184, 20)
-SECOND = ("hand_second", 16, 198, 42)
+HOUR = ("hand_hour", 26, 140, 20)
+MINUTE = ("hand_minute", 22, 207, 20)    # pointe juste avant les index (r = 211)
+SECOND = ("hand_second", 14, 208, 42)
 HAND_FRAME = 3.6        # épaisseur du métal autour de la luminescence (px du canevas)
 HAND_LUME_START = 24    # la luminescence commence à cette distance de l'axe
 
@@ -159,16 +159,26 @@ def hand_image(width: int, tip: int, tail: int, kind: str) -> Image.Image:
         img = metal_framed_lume(lume, b, glow_radius=3.5 * scale, outer=outer)
         return img.resize((width + 2 * GLOW_PAD, h + 2 * GLOW_PAD), Image.LANCZOS)
     elif kind == "second":
-        # Trotteuse fine avec flèche près de la pointe et contrepoids
-        needle = 3 * scale
-        x0 = (W - needle) / 2
-        d.rounded_rectangle((x0, 0, x0 + needle, H - 1), radius=needle // 2, fill=(255, 255, 255, 255))
-        ay = 22 * scale                            # flèche (pointe vers l'extérieur)
-        d.polygon([(W / 2, ay - 14 * scale), (W / 2 - W / 2 + scale, ay + 6 * scale),
-                   (W / 2 + W / 2 - scale, ay + 6 * scale)], fill=(255, 255, 255, 255))
-        cy = H - int(tail * 0.45 * scale)
-        r = 5.5 * scale
-        d.ellipse((W / 2 - r, cy - r, W / 2 + r, cy + r), fill=(255, 255, 255, 255))
+        # Trotteuse en métal sombre très fin ; seule la flèche de la pointe est luminescente
+        P = GLOW_PAD * scale
+        Wt, Ht = W + 2 * P, H + 2 * P
+        cx, py = Wt / 2, P + tip * scale
+        outer = Image.new("L", (Wt, Ht), 0)
+        od = ImageDraw.Draw(outer)
+        nw = 1.1 * scale                              # demi-épaisseur de l'aiguille
+        od.rectangle((cx - nw, P + 10 * scale, cx + nw, py + tail * scale), fill=255)
+        half = W / 2 - 0.5 * scale                    # flèche
+        od.polygon([(cx, P), (cx - half, P + 22 * scale), (cx + half, P + 22 * scale)], fill=255)
+        r = 5 * scale                                 # contrepoids
+        cy = py + (tail - 12) * scale
+        od.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+        od.ellipse((cx - 5 * scale, py - 5 * scale, cx + 5 * scale, py + 5 * scale), fill=255)
+        b = int(1.6 * scale)
+        tri = Image.new("L", (Wt, Ht), 0)
+        ImageDraw.Draw(tri).polygon([(cx, P), (cx - half, P + 22 * scale), (cx + half, P + 22 * scale)], fill=255)
+        lume = tri.filter(ImageFilter.MinFilter(2 * b + 1))
+        img = metal_framed_lume(lume, b, glow_radius=3 * scale, outer=outer)
+        return img.resize((width + 2 * GLOW_PAD, h + 2 * GLOW_PAD), Image.LANCZOS)
     return img.resize((width, h), Image.LANCZOS)
 
 
@@ -413,15 +423,15 @@ def hands_xml() -> str:
     <BooleanConfiguration id="showSeconds">
       <BooleanOption id="TRUE">
         <AnalogClock x="0" y="0" width="{SIZE}" height="{SIZE}">
-          {hand_xml("SecondHand", SECOND, ACCENT)}
+          {hand_xml("SecondHand", SECOND, pad=GLOW_PAD)}
           <Variant mode="AMBIENT" target="alpha" value="0"/>
         </AnalogClock>
       </BooleanOption>
     </BooleanConfiguration>
     <!-- Axe central -->
     <PartDraw name="center_cap" x="0" y="0" width="{SIZE}" height="{SIZE}">
-      <Ellipse x="{C - 9:g}" y="{C - 9:g}" width="18" height="18"><Fill color="{ACCENT}"/></Ellipse>
-      <Ellipse x="{C - 4:g}" y="{C - 4:g}" width="8" height="8"><Fill color="#FF000000"/></Ellipse>
+      <Ellipse x="{C - 7:g}" y="{C - 7:g}" width="14" height="14"><Fill color="#FF2E3136"/><Stroke color="#FF5A5F66" thickness="1.5"/></Ellipse>
+      <Ellipse x="{C - 2.5:g}" y="{C - 2.5:g}" width="5" height="5"><Fill color="#FF0A0A0B"/></Ellipse>
     </PartDraw>"""
 
 
@@ -527,7 +537,7 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
     def draw_hand(spec, deg, kind, color=None):
         name, width, tip, tail = spec
         im = hand_image(width, tip, tail, kind)
-        pivot = tip + (GLOW_PAD if kind == "lume" else 0)
+        pivot = tip + (GLOW_PAD if kind in ("lume", "second") else 0)
         im = im.resize((im.width * S, im.height * S), Image.LANCZOS)
         if color is not None:
             solid = Image.new("RGBA", im.size, color)
@@ -544,12 +554,13 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
     for layer in (
         draw_hand(HOUR, hdeg, "lume"),
         draw_hand(MINUTE, mdeg, "lume"),
-        draw_hand(SECOND, sdeg, "second", accent),
+        draw_hand(SECOND, sdeg, "second"),
     ):
         img.alpha_composite(layer)
     d = ImageDraw.Draw(img)
-    d.ellipse((N / 2 - 9 * S, N / 2 - 9 * S, N / 2 + 9 * S, N / 2 + 9 * S), fill=accent)
-    d.ellipse((N / 2 - 4 * S, N / 2 - 4 * S, N / 2 + 4 * S, N / 2 + 4 * S), fill=(0, 0, 0, 255))
+    d.ellipse((N / 2 - 7.75 * S, N / 2 - 7.75 * S, N / 2 + 7.75 * S, N / 2 + 7.75 * S), fill=(90, 95, 102, 255))
+    d.ellipse((N / 2 - 6.25 * S, N / 2 - 6.25 * S, N / 2 + 6.25 * S, N / 2 + 6.25 * S), fill=(46, 49, 54, 255))
+    d.ellipse((N / 2 - 2.5 * S, N / 2 - 2.5 * S, N / 2 + 2.5 * S, N / 2 + 2.5 * S), fill=(10, 10, 11, 255))
 
     # masque circulaire
     mask = Image.new("L", (N, N), 0)
