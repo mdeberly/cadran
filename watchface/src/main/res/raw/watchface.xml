@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fichier généré par tools/generate_watchface.py : modifiez le script plutôt que ce fichier. -->
+<WatchFace width="450" height="450" clipShape="CIRCLE">
+  <Metadata key="CLOCK_TYPE" value="ANALOG"/>
+  <Metadata key="PREVIEW_TIME" value="10:08:32"/>
+  <UserConfigurations>
+    <ColorConfiguration id="themeColor" displayName="config_color" defaultValue="0">
+      <ColorOption id="0" displayName="theme_orange" colors="#FFFF7A1A #FF5C2B05"/>
+      <ColorOption id="1" displayName="theme_blue" colors="#FF3DA5FF #FF0D3157"/>
+      <ColorOption id="2" displayName="theme_green" colors="#FF3DDC84 #FF0E4A2A"/>
+      <ColorOption id="3" displayName="theme_red" colors="#FFFF4D5E #FF5A1219"/>
+      <ColorOption id="4" displayName="theme_purple" colors="#FFB388FF #FF35225C"/>
+      <ColorOption id="5" displayName="theme_gold" colors="#FFE6C068 #FF4D3D16"/>
+      <ColorOption id="6" displayName="theme_white" colors="#FFFFFFFF #FF3A3A3A"/>
+    </ColorConfiguration>
+    <ListConfiguration id="background" displayName="config_background" defaultValue="0">
+      <ListOption id="0" displayName="bg_black"/>
+      <ListOption id="1" displayName="bg_graphite"/>
+      <ListOption id="2" displayName="bg_navy"/>
+    </ListConfiguration>
+    <BooleanConfiguration id="showSeconds" displayName="config_seconds" defaultValue="TRUE"/>
+  </UserConfigurations>
+  <Scene backgroundColor="#FF000000">
+    <!-- Fond (personnalisable) -->
+    <ListConfiguration id="background">
+      <ListOption id="0">
+        <Group name="background_0" x="0" y="0" width="450" height="450">
+          <PartDraw name="bg_fill_0" x="0" y="0" width="450" height="450">
+            <Ellipse x="0" y="0" width="450" height="450">
+              <Fill color="#FF000000">
+                <RadialGradient centerX="225" centerY="225" radius="225" colors="#FF1C1C1E #FF000000" positions="0 1"/>
+              </Fill>
+            </Ellipse>
+          </PartDraw>
+          <PartDraw name="bg_ring_0" x="0" y="0" width="450" height="450">
+            <Ellipse x="4" y="4" width="442" height="442">
+              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="3"/>
+            </Ellipse>
+          </PartDraw>
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+        </Group>
+      </ListOption>
+      <ListOption id="1">
+        <Group name="background_1" x="0" y="0" width="450" height="450">
+          <PartDraw name="bg_fill_1" x="0" y="0" width="450" height="450">
+            <Ellipse x="0" y="0" width="450" height="450">
+              <Fill color="#FF000000">
+                <RadialGradient centerX="225" centerY="225" radius="225" colors="#FF33373E #FF0E1013" positions="0 1"/>
+              </Fill>
+            </Ellipse>
+          </PartDraw>
+          <PartDraw name="bg_ring_1" x="0" y="0" width="450" height="450">
+            <Ellipse x="4" y="4" width="442" height="442">
+              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="3"/>
+            </Ellipse>
+          </PartDraw>
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+        </Group>
+      </ListOption>
+      <ListOption id="2">
+        <Group name="background_2" x="0" y="0" width="450" height="450">
+          <PartDraw name="bg_fill_2" x="0" y="0" width="450" height="450">
+            <Ellipse x="0" y="0" width="450" height="450">
+              <Fill color="#FF000000">
+                <RadialGradient centerX="225" centerY="225" radius="225" colors="#FF1A2A4F #FF03060E" positions="0 1"/>
+              </Fill>
+            </Ellipse>
+          </PartDraw>
+          <PartDraw name="bg_ring_2" x="0" y="0" width="450" height="450">
+            <Ellipse x="4" y="4" width="442" height="442">
+              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="3"/>
+            </Ellipse>
+          </PartDraw>
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
+
+    <!-- Graduations -->
+    <PartDraw name="minute_ticks" x="0" y="0" width="450" height="450">
+      <Line startX="246.32" startY="22.12" endX="247.37" endY="12.17"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="267.41" startY="25.46" endX="269.49" endY="15.68"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="288.04" startY="30.98" endX="291.13" endY="21.47"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="307.97" startY="38.64" endX="312.04" endY="29.50"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="344.91" startY="59.96" endX="350.79" endY="51.87"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="361.50" startY="73.40" endX="368.19" endY="65.97"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="376.60" startY="88.50" endX="384.03" endY="81.81"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="390.04" startY="105.09" endX="398.13" endY="99.21"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="411.36" startY="142.03" endX="420.50" endY="137.96"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="419.02" startY="161.96" endX="428.53" endY="158.87"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="424.54" startY="182.59" endX="434.32" endY="180.51"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="427.88" startY="203.68" endX="437.83" endY="202.63"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="427.88" startY="246.32" endX="437.83" endY="247.37"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="424.54" startY="267.41" endX="434.32" endY="269.49"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="419.02" startY="288.04" endX="428.53" endY="291.13"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="411.36" startY="307.97" endX="420.50" endY="312.04"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="390.04" startY="344.91" endX="398.13" endY="350.79"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="376.60" startY="361.50" endX="384.03" endY="368.19"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="361.50" startY="376.60" endX="368.19" endY="384.03"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="344.91" startY="390.04" endX="350.79" endY="398.13"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="307.97" startY="411.36" endX="312.04" endY="420.50"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="288.04" startY="419.02" endX="291.13" endY="428.53"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="267.41" startY="424.54" endX="269.49" endY="434.32"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="246.32" startY="427.88" endX="247.37" endY="437.83"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="203.68" startY="427.88" endX="202.63" endY="437.83"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="182.59" startY="424.54" endX="180.51" endY="434.32"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="161.96" startY="419.02" endX="158.87" endY="428.53"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="142.03" startY="411.36" endX="137.96" endY="420.50"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="105.09" startY="390.04" endX="99.21" endY="398.13"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="88.50" startY="376.60" endX="81.81" endY="384.03"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="73.40" startY="361.50" endX="65.97" endY="368.19"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="59.96" startY="344.91" endX="51.87" endY="350.79"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="38.64" startY="307.97" endX="29.50" endY="312.04"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="30.98" startY="288.04" endX="21.47" endY="291.13"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="25.46" startY="267.41" endX="15.68" endY="269.49"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="22.12" startY="246.32" endX="12.17" endY="247.37"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="22.12" startY="203.68" endX="12.17" endY="202.63"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="25.46" startY="182.59" endX="15.68" endY="180.51"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="30.98" startY="161.96" endX="21.47" endY="158.87"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="38.64" startY="142.03" endX="29.50" endY="137.96"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="59.96" startY="105.09" endX="51.87" endY="99.21"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="73.40" startY="88.50" endX="65.97" endY="81.81"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="88.50" startY="73.40" endX="81.81" endY="65.97"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="105.09" startY="59.96" endX="99.21" endY="51.87"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="142.03" startY="38.64" endX="137.96" endY="29.50"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="161.96" startY="30.98" endX="158.87" endY="21.47"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="182.59" startY="25.46" endX="180.51" endY="15.68"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Line startX="203.68" startY="22.12" endX="202.63" endY="12.17"><Stroke color="#FF6B6B6B" thickness="2" cap="ROUND"/></Line>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+    </PartDraw>
+    <PartDraw name="hour_ticks" x="0" y="0" width="450" height="450">
+      <Line startX="323.50" startY="54.39" endX="332.00" endY="39.67"><Stroke color="#FFF2F2F2" thickness="5" cap="ROUND"/></Line>
+      <Line startX="395.61" startY="126.50" endX="410.33" endY="118.00"><Stroke color="#FFF2F2F2" thickness="5" cap="ROUND"/></Line>
+      <Line startX="395.61" startY="323.50" endX="410.33" endY="332.00"><Stroke color="#FFF2F2F2" thickness="5" cap="ROUND"/></Line>
+      <Line startX="323.50" startY="395.61" endX="332.00" endY="410.33"><Stroke color="#FFF2F2F2" thickness="5" cap="ROUND"/></Line>
+      <Line startX="126.50" startY="395.61" endX="118.00" endY="410.33"><Stroke color="#FFF2F2F2" thickness="5" cap="ROUND"/></Line>
+      <Line startX="54.39" startY="323.50" endX="39.67" endY="332.00"><Stroke color="#FFF2F2F2" thickness="5" cap="ROUND"/></Line>
+      <Line startX="54.39" startY="126.50" endX="39.67" endY="118.00"><Stroke color="#FFF2F2F2" thickness="5" cap="ROUND"/></Line>
+      <Line startX="126.50" startY="54.39" endX="118.00" endY="39.67"><Stroke color="#FFF2F2F2" thickness="5" cap="ROUND"/></Line>
+      <Variant mode="AMBIENT" target="alpha" value="150"/>
+    </PartDraw>
+    <PartDraw name="quarter_ticks" x="0" y="0" width="450" height="450">
+      <Line startX="225.00" startY="33.00" endX="225.00" endY="11.00"><Stroke color="[CONFIGURATION.themeColor.0]" thickness="8" cap="ROUND"/></Line>
+      <Line startX="417.00" startY="225.00" endX="439.00" endY="225.00"><Stroke color="[CONFIGURATION.themeColor.0]" thickness="8" cap="ROUND"/></Line>
+      <Line startX="225.00" startY="417.00" endX="225.00" endY="439.00"><Stroke color="[CONFIGURATION.themeColor.0]" thickness="8" cap="ROUND"/></Line>
+      <Line startX="33.00" startY="225.00" endX="11.00" endY="225.00"><Stroke color="[CONFIGURATION.themeColor.0]" thickness="8" cap="ROUND"/></Line>
+      <Variant mode="AMBIENT" target="alpha" value="170"/>
+    </PartDraw>
+
+    <!-- Chiffres 1 à 12 -->
+    <PartImage name="numerals" x="0" y="0" width="450" height="450">
+      <Image resource="numerals"/>
+      <Variant mode="AMBIENT" target="alpha" value="170"/>
+    </PartImage>
+
+    <!-- Date : « SAM. 5 » -->
+    <PartText name="date" x="125" y="94" width="200" height="34">
+      <Text align="CENTER">
+        <Font family="SYNC_TO_DEVICE" size="22" weight="MEDIUM" color="#FFFFFFFF">
+          <Upper><Template>%s<Parameter expression="[DAY_OF_WEEK_S]"/></Template></Upper>
+        </Font>
+      </Text>
+      <Variant mode="AMBIENT" target="alpha" value="190"/>
+    </PartText>
+    <PartText name="day" x="175" y="124" width="100" height="36">
+      <Text align="CENTER">
+        <Font family="SYNC_TO_DEVICE" size="28" weight="BOLD" color="[CONFIGURATION.themeColor.0]">
+          <Template>%s<Parameter expression="[DAY]"/></Template>
+        </Font>
+      </Text>
+      <Variant mode="AMBIENT" target="alpha" value="190"/>
+    </PartText>
+    <!-- Complications (batterie, pas, lever/coucher du soleil par défaut) -->
+    <ComplicationSlot slotId="0" name="comp_left" displayName="comp_left" x="100" y="185" width="80" height="80"
+        supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="RANGED_VALUE"/>
+      <BoundingOval x="0" y="0" width="80" height="80"/>
+        <Complication type="RANGED_VALUE">
+          <Group name="comp_left_ranged" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_left_track" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+            </Ellipse>
+            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="360">
+              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="6"/>
+            </Arc>
+          </PartDraw>
+          <PartDraw name="comp_left_progress" x="0" y="0" width="80" height="80">
+            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="0">
+              <Stroke color="[CONFIGURATION.themeColor.0]" thickness="6" cap="ROUND"/>
+              <Transform target="endAngle" value="([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]) * 360"/>
+            </Arc>
+          </PartDraw>
+          <PartImage name="comp_left_icon" x="30" y="13" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
+            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+          </PartImage>
+          <PartText name="comp_left_value" x="8" y="36" width="64" height="26">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
+                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          </Group>
+        </Complication>
+        <Complication type="SHORT_TEXT">
+          <Group name="comp_left_short" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_left_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+              <Stroke color="#FF3A3A3A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          <PartImage name="comp_left_icon" x="30" y="10" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
+            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+          </PartImage>
+          <PartText name="comp_left_text" x="8" y="30" width="64" height="26">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
+                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          <PartText name="comp_left_title" x="8" y="53" width="64" height="18">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="13" weight="NORMAL" color="#FFB0B0B0">
+                <Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          </Group>
+        </Complication>
+        <Complication type="MONOCHROMATIC_IMAGE">
+          <Group name="comp_left_mono" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_left_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+              <Stroke color="#FF3A3A3A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          <PartImage name="comp_left_icon" x="22" y="22" width="36" height="36" tintColor="[CONFIGURATION.themeColor.0]">
+            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+          </PartImage>
+          </Group>
+        </Complication>
+        <Complication type="SMALL_IMAGE">
+          <Group name="comp_left_small" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_left_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+              <Stroke color="#FF3A3A3A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          <PartImage name="comp_left_small_image" x="16" y="16" width="48" height="48">
+            <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
+          </PartImage>
+          </Group>
+        </Complication>
+        <Complication type="EMPTY">
+          <Group name="comp_left_empty" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_left_empty_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Stroke color="#FF2A2A2A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          </Group>
+        </Complication>
+      <Variant mode="AMBIENT" target="alpha" value="150"/>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="1" name="comp_right" displayName="comp_right" x="270" y="185" width="80" height="80"
+        supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
+      <BoundingOval x="0" y="0" width="80" height="80"/>
+        <Complication type="RANGED_VALUE">
+          <Group name="comp_right_ranged" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_right_track" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+            </Ellipse>
+            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="360">
+              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="6"/>
+            </Arc>
+          </PartDraw>
+          <PartDraw name="comp_right_progress" x="0" y="0" width="80" height="80">
+            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="0">
+              <Stroke color="[CONFIGURATION.themeColor.0]" thickness="6" cap="ROUND"/>
+              <Transform target="endAngle" value="([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]) * 360"/>
+            </Arc>
+          </PartDraw>
+          <PartImage name="comp_right_icon" x="30" y="13" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
+            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+          </PartImage>
+          <PartText name="comp_right_value" x="8" y="36" width="64" height="26">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
+                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          </Group>
+        </Complication>
+        <Complication type="SHORT_TEXT">
+          <Group name="comp_right_short" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_right_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+              <Stroke color="#FF3A3A3A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          <PartImage name="comp_right_icon" x="30" y="10" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
+            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+          </PartImage>
+          <PartText name="comp_right_text" x="8" y="30" width="64" height="26">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
+                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          <PartText name="comp_right_title" x="8" y="53" width="64" height="18">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="13" weight="NORMAL" color="#FFB0B0B0">
+                <Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          </Group>
+        </Complication>
+        <Complication type="MONOCHROMATIC_IMAGE">
+          <Group name="comp_right_mono" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_right_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+              <Stroke color="#FF3A3A3A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          <PartImage name="comp_right_icon" x="22" y="22" width="36" height="36" tintColor="[CONFIGURATION.themeColor.0]">
+            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+          </PartImage>
+          </Group>
+        </Complication>
+        <Complication type="SMALL_IMAGE">
+          <Group name="comp_right_small" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_right_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+              <Stroke color="#FF3A3A3A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          <PartImage name="comp_right_small_image" x="16" y="16" width="48" height="48">
+            <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
+          </PartImage>
+          </Group>
+        </Complication>
+        <Complication type="EMPTY">
+          <Group name="comp_right_empty" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_right_empty_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Stroke color="#FF2A2A2A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          </Group>
+        </Complication>
+      <Variant mode="AMBIENT" target="alpha" value="150"/>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="2" name="comp_bottom" displayName="comp_bottom" x="185" y="268" width="80" height="80"
+        supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
+      <DefaultProviderPolicy defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT"/>
+      <BoundingOval x="0" y="0" width="80" height="80"/>
+        <Complication type="RANGED_VALUE">
+          <Group name="comp_bottom_ranged" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_bottom_track" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+            </Ellipse>
+            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="360">
+              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="6"/>
+            </Arc>
+          </PartDraw>
+          <PartDraw name="comp_bottom_progress" x="0" y="0" width="80" height="80">
+            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="0">
+              <Stroke color="[CONFIGURATION.themeColor.0]" thickness="6" cap="ROUND"/>
+              <Transform target="endAngle" value="([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]) * 360"/>
+            </Arc>
+          </PartDraw>
+          <PartImage name="comp_bottom_icon" x="30" y="13" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
+            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+          </PartImage>
+          <PartText name="comp_bottom_value" x="8" y="36" width="64" height="26">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
+                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          </Group>
+        </Complication>
+        <Complication type="SHORT_TEXT">
+          <Group name="comp_bottom_short" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_bottom_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+              <Stroke color="#FF3A3A3A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          <PartImage name="comp_bottom_icon" x="30" y="10" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
+            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+          </PartImage>
+          <PartText name="comp_bottom_text" x="8" y="30" width="64" height="26">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
+                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          <PartText name="comp_bottom_title" x="8" y="53" width="64" height="18">
+            <Text align="CENTER" ellipsis="TRUE">
+              <Font family="SYNC_TO_DEVICE" size="13" weight="NORMAL" color="#FFB0B0B0">
+                <Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          </Group>
+        </Complication>
+        <Complication type="MONOCHROMATIC_IMAGE">
+          <Group name="comp_bottom_mono" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_bottom_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+              <Stroke color="#FF3A3A3A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          <PartImage name="comp_bottom_icon" x="22" y="22" width="36" height="36" tintColor="[CONFIGURATION.themeColor.0]">
+            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+          </PartImage>
+          </Group>
+        </Complication>
+        <Complication type="SMALL_IMAGE">
+          <Group name="comp_bottom_small" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_bottom_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Fill color="#FF141414"/>
+              <Stroke color="#FF3A3A3A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          <PartImage name="comp_bottom_small_image" x="16" y="16" width="48" height="48">
+            <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
+          </PartImage>
+          </Group>
+        </Complication>
+        <Complication type="EMPTY">
+          <Group name="comp_bottom_empty" x="0" y="0" width="80" height="80">
+          <PartDraw name="comp_bottom_empty_ring" x="0" y="0" width="80" height="80">
+            <Ellipse x="3" y="3" width="74" height="74">
+              <Stroke color="#FF2A2A2A" thickness="2"/>
+            </Ellipse>
+          </PartDraw>
+          </Group>
+        </Complication>
+      <Variant mode="AMBIENT" target="alpha" value="150"/>
+    </ComplicationSlot>
+
+    <!-- Aiguilles des heures et des minutes -->
+    <AnalogClock x="0" y="0" width="450" height="450">
+      <HourHand resource="hand_hour" x="215" y="107" width="20" height="136" pivotX="0.5" pivotY="0.8676"><Variant mode="AMBIENT" target="alpha" value="200"/></HourHand>
+      <MinuteHand resource="hand_minute" x="218" y="47" width="14" height="196" pivotX="0.5" pivotY="0.9082"><Variant mode="AMBIENT" target="alpha" value="200"/></MinuteHand>
+    </AnalogClock>
+    <AnalogClock x="0" y="0" width="450" height="450">
+      <HourHand resource="hand_hour_inlay" x="222" y="113" width="6" height="112" pivotX="0.5" pivotY="1.0000" tintColor="[CONFIGURATION.themeColor.0]"></HourHand>
+      <MinuteHand resource="hand_minute_inlay" x="223" y="53" width="4" height="172" pivotX="0.5" pivotY="1.0000" tintColor="[CONFIGURATION.themeColor.0]"></MinuteHand>
+    </AnalogClock>
+    <!-- Trotteuse (désactivable) -->
+    <BooleanConfiguration id="showSeconds">
+      <BooleanOption id="TRUE">
+        <AnalogClock x="0" y="0" width="450" height="450">
+          <SecondHand resource="hand_second" x="218" y="29" width="14" height="238" pivotX="0.5" pivotY="0.8235" tintColor="[CONFIGURATION.themeColor.0]"></SecondHand>
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+        </AnalogClock>
+      </BooleanOption>
+    </BooleanConfiguration>
+    <!-- Axe central -->
+    <PartDraw name="center_cap" x="0" y="0" width="450" height="450">
+      <Ellipse x="216" y="216" width="18" height="18"><Fill color="[CONFIGURATION.themeColor.0]"/></Ellipse>
+      <Ellipse x="221" y="221" width="8" height="8"><Fill color="#FF000000"/></Ellipse>
+    </PartDraw>
+  </Scene>
+</WatchFace>

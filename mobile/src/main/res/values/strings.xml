@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cadran</string>
+    <string name="subtitle">Cadran analogique pour Galaxy Watch6 (Wear OS)</string>
+
+    <string name="themes_title">Couleurs disponibles</string>
+    <string name="themes_hint">Choisissez la couleur directement sur la montre (appui long sur le cadran ▸ Personnaliser) ou dans Galaxy Wearable.</string>
+
+    <string name="install_title">Installer sur la montre</string>
+    <string name="step1_title">1. Activer le mode développeur de la montre</string>
+    <string name="step1_body">Sur la montre : Paramètres ▸ À propos de la montre ▸ Informations sur le logiciel ▸ appuyez plusieurs fois sur « Version du logiciel » jusqu\'au message « Mode développeur activé ».</string>
+    <string name="step2_title">2. Activer le débogage sans fil</string>
+    <string name="step2_body">Paramètres ▸ Options de développement ▸ activez « Débogage ADB » puis « Débogage sans fil ». La montre et le téléphone doivent être sur le même réseau Wi‑Fi.</string>
+    <string name="step3_title">3. Installer une app d\'installation</string>
+    <string name="step3_body">Installez « Wear Installer 2 » (ou « Bugjaeger ») depuis le Play Store. Elle sert de pont entre le téléphone et la montre.</string>
+    <string name="step4_title">4. Envoyer le cadran</string>
+    <string name="step4_body">Appuyez sur « Envoyer le cadran » et choisissez l\'app d\'installation. Associez la montre avec le code affiché dans « Débogage sans fil ▸ Associer un nouvel appareil », puis lancez l\'installation.</string>
+    <string name="step5_title">5. Activer le cadran</string>
+    <string name="step5_body">Sur la montre, appuyez longuement sur le cadran actuel, faites défiler jusqu\'à « + Ajouter un cadran » et choisissez « Cadran ». Ou dans Galaxy Wearable ▸ Cadrans.</string>
+    <string name="step_note">N\'installez pas l\'APK du cadran sur le téléphone : il est destiné uniquement à la montre. Pensez à désactiver le débogage sans fil une fois l\'installation terminée.</string>
+
+    <string name="btn_store">Ouvrir le Play Store</string>
+    <string name="btn_send">Envoyer le cadran</string>
+    <string name="btn_save">Enregistrer l\'APK dans Téléchargements</string>
+    <string name="btn_wearable">Ouvrir Galaxy Wearable</string>
+
+    <string name="customize_title">Personnalisation</string>
+    <string name="customize_body">• 7 couleurs d\'accent\n• 3 fonds : noir, graphite, bleu nuit\n• Trotteuse activable / désactivable\n• 3 complications au choix (par défaut : batterie, pas, lever/coucher du soleil)\n• Mode Always On Display économe en énergie</string>
+
+    <string name="share_title">Envoyer le cadran avec…</string>
+    <string name="saved_ok">APK enregistré dans Téléchargements : %1$s</string>
+    <string name="error_generic">Erreur : %1$s</string>
+    <string name="no_wearable">Galaxy Wearable n\'est pas installé sur ce téléphone.</string>
+    <string name="version">Version %1$s</string>
+</resources>

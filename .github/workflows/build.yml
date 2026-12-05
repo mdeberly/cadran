@@ -1,0 +1,36 @@
+name: Compiler les APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Compiler le cadran et l'app téléphone
+        run: gradle :mobile:assembleRelease
+
+      - name: Renommer les APK
+        run: |
+          mkdir -p out
+          cp mobile/build/outputs/apk/release/mobile-release.apk out/cadran-telephone.apk
+          cp watchface/build/outputs/apk/release/watchface-release.apk out/cadran-montre.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cadran-apk
+          path: out/*.apk

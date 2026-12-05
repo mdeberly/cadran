@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watchface_name">Cadran</string>
+
+    <string name="config_color">Color</string>
+    <string name="config_background">Background</string>
+    <string name="config_seconds">Seconds hand</string>
+
+    <string name="theme_orange">Orange</string>
+    <string name="theme_blue">Blue</string>
+    <string name="theme_green">Green</string>
+    <string name="theme_red">Red</string>
+    <string name="theme_purple">Purple</string>
+    <string name="theme_gold">Gold</string>
+    <string name="theme_white">White</string>
+
+    <string name="bg_black">Black</string>
+    <string name="bg_graphite">Graphite</string>
+    <string name="bg_navy">Navy</string>
+
+    <string name="comp_left">Left</string>
+    <string name="comp_right">Right</string>
+    <string name="comp_bottom">Bottom</string>
+</resources>
