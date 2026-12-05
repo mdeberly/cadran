@@ -317,7 +317,9 @@ def background_xml() -> str:
 # [DAY_OF_WEEK] : 1 = dimanche ... 7 = samedi (spécification WFF)
 DAYS_FR = ["DIM", "LUN", "MAR", "MER", "JEU", "VEN", "SAM"]
 WIN_W, WIN_H = 92, 34          # ouverture du guichet
-WIN_CX, WIN_CY = 308, C        # centre : entre l'axe et le chiffre 3
+WIN_CX, WIN_CY = 342, C        # centre : collé au chiffre 3 (son halo commence à x = 406)
+DATE_TEXT = "#FFA8A6A0"         # blanc « assombri par l'obscurité »
+DATE_TEXT_RGB = (168, 166, 160)
 WIN_FRAME = 4                  # épaisseur du cadre en acier
 WIN_X, WIN_Y = WIN_CX - WIN_W / 2, WIN_CY - WIN_H / 2
 
@@ -358,39 +360,20 @@ def date_window_xml() -> str:
       </RoundRectangle>
       <Variant mode="AMBIENT" target="alpha" value="120"/>
     </PartDraw>
-    <!-- Fond du guichet : blanc (mode normal) / noir (affichage permanent) -->
+    <!-- Fond du guichet : noir uni -->
     <PartDraw name="date_window_paper" x="0" y="0" width="{SIZE}" height="{SIZE}">
-      <RoundRectangle x="{WIN_X:g}" y="{WIN_Y:g}" width="{WIN_W}" height="{WIN_H}" cornerRadiusX="3" cornerRadiusY="3">
-        <Fill color="#FFF3F1EA">
-          <LinearGradient startX="{WIN_X:g}" startY="{WIN_Y:g}" endX="{WIN_X:g}" endY="{WIN_Y + WIN_H:g}"
-              colors="#FFB9B7B0 #FFF3F1EA #FFF8F6F0" positions="0 0.22 1"/>
-        </Fill>
-      </RoundRectangle>
-      <Variant mode="AMBIENT" target="alpha" value="0"/>
-    </PartDraw>
-    <PartDraw name="date_window_dark" x="0" y="0" width="{SIZE}" height="{SIZE}" alpha="0">
       <RoundRectangle x="{WIN_X:g}" y="{WIN_Y:g}" width="{WIN_W}" height="{WIN_H}" cornerRadiusX="3" cornerRadiusY="3">
         <Fill color="#FF000000"/>
       </RoundRectangle>
-      <Variant mode="AMBIENT" target="alpha" value="255"/>
     </PartDraw>
     <Group name="date_text" x="0" y="0" width="{SIZE}" height="{SIZE}">
       <Condition>
         <Expressions>
 {exprs}
         </Expressions>
-{texts("#FF111111", "day")}
+{texts(DATE_TEXT, "day")}
       </Condition>
-      <Variant mode="AMBIENT" target="alpha" value="0"/>
-    </Group>
-    <Group name="date_text_ambient" x="0" y="0" width="{SIZE}" height="{SIZE}" alpha="0">
-      <Condition>
-        <Expressions>
-{exprs}
-        </Expressions>
-{texts("#FFBFBFBF", "amb")}
-      </Condition>
-      <Variant mode="AMBIENT" target="alpha" value="255"/>
+      <Variant mode="AMBIENT" target="alpha" value="190"/>
     </Group>"""
 
 
@@ -513,11 +496,8 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
     frame_mask = Image.new("L", (N, N), 0)
     ImageDraw.Draw(frame_mask).rounded_rectangle((fx0, fy0, fx1, fy1), radius=5 * S, fill=255)
     wx0, wy0, wx1, wy1 = WIN_X * S, WIN_Y * S, (WIN_X + WIN_W) * S, (WIN_Y + WIN_H) * S
-    d.rounded_rectangle((wx0, wy0, wx1, wy1), radius=3 * S, fill=(243, 241, 234, 255))
-    for k in range(int(WIN_H * 0.22 * S)):
-        v = int(185 + (243 - 185) * k / (WIN_H * 0.22 * S))
-        d.line((wx0 + S, wy0 + k, wx1 - S, wy0 + k), fill=(v, v - 2, v - 7, 255))
-    d.text((WIN_CX * S, WIN_CY * S), "SAM  5", font=f_date, fill=(17, 17, 17, 255), anchor="mm")
+    d.rounded_rectangle((wx0, wy0, wx1, wy1), radius=3 * S, fill=(0, 0, 0, 255))
+    d.text((WIN_CX * S, WIN_CY * S), "SAM  5", font=f_date, fill=DATE_TEXT_RGB + (255,), anchor="mm")
 
     # aiguilles à 10:08:32
     def draw_hand(spec, deg, kind, color=None):

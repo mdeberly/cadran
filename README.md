@@ -17,7 +17,7 @@ L'APK de la montre est aussi embarqué dans l'app téléphone (bouton « Envoyer
 - Chiffres et aiguilles heures/minutes bleu luminescent avec halo, sertis d'un contour métallique sombre biseauté
 - Fond noir « tapisserie » : grille de petits carrés en relief pyramidal séparés par des sillons
 - Chiffres repoussés au plus près du bord, sans index des heures ; graduations des minutes en bleu luminescent
-- Guichet de date à 3 heures : jour en français sur 3 lettres + date (« SAM  5 »), le chiffre 3 restant visible
+- Guichet de date à 3 heures, contre le chiffre 3 : fond noir uni, texte blanc tamisé, jour en français sur 3 lettres + date (« SAM  5 »)
 - Uniquement heures, minutes, secondes : aucune complication
 - Personnalisable sur la montre ou dans Galaxy Wearable :
   - 7 couleurs d'accent (orange, bleu, vert, rouge, violet, or, blanc)

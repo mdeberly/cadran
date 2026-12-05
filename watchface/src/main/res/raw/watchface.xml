@@ -98,32 +98,22 @@
 
     <!-- Guichet de date à 3 heures -->
     <PartDraw name="date_window_frame" x="0" y="0" width="450" height="450">
-      <RoundRectangle x="257" y="203" width="102" height="44" cornerRadiusX="6" cornerRadiusY="6">
+      <RoundRectangle x="291" y="203" width="102" height="44" cornerRadiusX="6" cornerRadiusY="6">
         <Fill color="#FF000000"/>
       </RoundRectangle>
-      <RoundRectangle x="258" y="204" width="100" height="42" cornerRadiusX="5" cornerRadiusY="5">
+      <RoundRectangle x="292" y="204" width="100" height="42" cornerRadiusX="5" cornerRadiusY="5">
         <Fill color="#FFB8BCC2">
-          <LinearGradient startX="258" startY="204" endX="258" endY="246"
+          <LinearGradient startX="292" startY="204" endX="292" endY="246"
               colors="#FFF4F6F8 #FF9DA2A8 #FF5E6268" positions="0 0.55 1"/>
         </Fill>
       </RoundRectangle>
       <Variant mode="AMBIENT" target="alpha" value="120"/>
     </PartDraw>
-    <!-- Fond du guichet : blanc (mode normal) / noir (affichage permanent) -->
+    <!-- Fond du guichet : noir uni -->
     <PartDraw name="date_window_paper" x="0" y="0" width="450" height="450">
-      <RoundRectangle x="262" y="208" width="92" height="34" cornerRadiusX="3" cornerRadiusY="3">
-        <Fill color="#FFF3F1EA">
-          <LinearGradient startX="262" startY="208" endX="262" endY="242"
-              colors="#FFB9B7B0 #FFF3F1EA #FFF8F6F0" positions="0 0.22 1"/>
-        </Fill>
-      </RoundRectangle>
-      <Variant mode="AMBIENT" target="alpha" value="0"/>
-    </PartDraw>
-    <PartDraw name="date_window_dark" x="0" y="0" width="450" height="450" alpha="0">
-      <RoundRectangle x="262" y="208" width="92" height="34" cornerRadiusX="3" cornerRadiusY="3">
+      <RoundRectangle x="296" y="208" width="92" height="34" cornerRadiusX="3" cornerRadiusY="3">
         <Fill color="#FF000000"/>
       </RoundRectangle>
-      <Variant mode="AMBIENT" target="alpha" value="255"/>
     </PartDraw>
     <Group name="date_text" x="0" y="0" width="450" height="450">
       <Condition>
@@ -137,147 +127,70 @@
           <Expression name="dow7"><![CDATA[[DAY_OF_WEEK] == 7]]></Expression>
         </Expressions>
         <Compare expression="dow1">
-          <PartText name="date_day_1" x="262" y="208" width="92" height="34">
+          <PartText name="date_day_1" x="296" y="208" width="92" height="34">
             <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>DIM  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
         </Compare>
         <Compare expression="dow2">
-          <PartText name="date_day_2" x="262" y="208" width="92" height="34">
+          <PartText name="date_day_2" x="296" y="208" width="92" height="34">
             <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>LUN  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
         </Compare>
         <Compare expression="dow3">
-          <PartText name="date_day_3" x="262" y="208" width="92" height="34">
+          <PartText name="date_day_3" x="296" y="208" width="92" height="34">
             <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>MAR  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
         </Compare>
         <Compare expression="dow4">
-          <PartText name="date_day_4" x="262" y="208" width="92" height="34">
+          <PartText name="date_day_4" x="296" y="208" width="92" height="34">
             <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>MER  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
         </Compare>
         <Compare expression="dow5">
-          <PartText name="date_day_5" x="262" y="208" width="92" height="34">
+          <PartText name="date_day_5" x="296" y="208" width="92" height="34">
             <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>JEU  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
         </Compare>
         <Compare expression="dow6">
-          <PartText name="date_day_6" x="262" y="208" width="92" height="34">
+          <PartText name="date_day_6" x="296" y="208" width="92" height="34">
             <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>VEN  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
         </Compare>
         <Compare expression="dow7">
-          <PartText name="date_day_7" x="262" y="208" width="92" height="34">
+          <PartText name="date_day_7" x="296" y="208" width="92" height="34">
             <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>SAM  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
         </Compare>
       </Condition>
-      <Variant mode="AMBIENT" target="alpha" value="0"/>
-    </Group>
-    <Group name="date_text_ambient" x="0" y="0" width="450" height="450" alpha="0">
-      <Condition>
-        <Expressions>
-          <Expression name="dow1"><![CDATA[[DAY_OF_WEEK] == 1]]></Expression>
-          <Expression name="dow2"><![CDATA[[DAY_OF_WEEK] == 2]]></Expression>
-          <Expression name="dow3"><![CDATA[[DAY_OF_WEEK] == 3]]></Expression>
-          <Expression name="dow4"><![CDATA[[DAY_OF_WEEK] == 4]]></Expression>
-          <Expression name="dow5"><![CDATA[[DAY_OF_WEEK] == 5]]></Expression>
-          <Expression name="dow6"><![CDATA[[DAY_OF_WEEK] == 6]]></Expression>
-          <Expression name="dow7"><![CDATA[[DAY_OF_WEEK] == 7]]></Expression>
-        </Expressions>
-        <Compare expression="dow1">
-          <PartText name="date_amb_1" x="262" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
-                <Template>DIM  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-        <Compare expression="dow2">
-          <PartText name="date_amb_2" x="262" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
-                <Template>LUN  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-        <Compare expression="dow3">
-          <PartText name="date_amb_3" x="262" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
-                <Template>MAR  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-        <Compare expression="dow4">
-          <PartText name="date_amb_4" x="262" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
-                <Template>MER  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-        <Compare expression="dow5">
-          <PartText name="date_amb_5" x="262" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
-                <Template>JEU  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-        <Compare expression="dow6">
-          <PartText name="date_amb_6" x="262" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
-                <Template>VEN  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-        <Compare expression="dow7">
-          <PartText name="date_amb_7" x="262" y="208" width="92" height="34">
-            <Text align="CENTER">
-              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
-                <Template>SAM  %s<Parameter expression="[DAY]"/></Template>
-              </Font>
-            </Text>
-          </PartText>
-        </Compare>
-      </Condition>
-      <Variant mode="AMBIENT" target="alpha" value="255"/>
+      <Variant mode="AMBIENT" target="alpha" value="190"/>
     </Group>
 
     <!-- Aiguilles des heures et des minutes, luminescentes -->
