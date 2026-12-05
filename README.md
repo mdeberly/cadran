@@ -23,7 +23,7 @@ L'APK de la montre est aussi embarqué dans l'app téléphone (bouton « Envoyer
   - 7 couleurs d'accent (orange, bleu, vert, rouge, violet, or, blanc)
   - 4 fonds (tapisserie noire, noir, graphite, bleu nuit)
   - trotteuse activable/désactivable
-- Mode Always On Display allégé (fond, graduations des minutes et trotteuse masqués)
+- Mode Always On Display allégé : fond et trotteuse masqués, chiffres, graduations et aiguilles atténués
 
 ## Installation
 
