@@ -215,6 +215,10 @@ def hour_indices_layer(scale: int) -> Image.Image:
     ImageDraw.Draw(outer).rounded_rectangle((c - w / 2, c - l / 2, c + w / 2, c + l / 2), radius=1.5 * scale, fill=255)
     b = int(INDEX_FRAME * scale)
     lume = outer.filter(ImageFilter.MinFilter(2 * b + 1))
+    # insert uniquement dans la moitié extérieure (vers le bord) ; moitié intérieure en métal nu
+    half = Image.new("L", (box, box), 0)
+    ImageDraw.Draw(half).rectangle((0, 0, box, c), fill=255)
+    lume = ImageChops.multiply(lume, half)
     piece = metal_framed_lume(lume, b, glow_radius=2.5 * scale, outer=outer)
     r_mid = INDEX_R1 - INDEX_L / 2
     for n in range(12):
