@@ -14,7 +14,7 @@ L'APK de la montre est aussi embarqué dans l'app téléphone (bouton « Envoyer
 ## Le cadran
 
 - Analogique, chiffres arabes 1 à 12 en police arrondie (Quicksand semi‑grasse)
-- Chiffres et aiguilles heures/minutes bleu luminescent avec halo, effet « Super-LumiNova »
+- Chiffres et aiguilles heures/minutes bleu luminescent avec halo, sertis d'un contour métallique sombre biseauté
 - Fond noir « tapisserie » : grille de petits carrés en relief pyramidal séparés par des sillons
 - Chiffres repoussés au plus près du bord, sans index des heures ; graduations des minutes en bleu luminescent
 - Guichet de date à 3 heures : jour en français sur 3 lettres + date (« SAM  5 »), le chiffre 3 restant visible

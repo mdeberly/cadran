@@ -17,7 +17,7 @@ import math
 import os
 from xml.sax.saxutils import escape
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 import random
 
 import numpy as np
@@ -73,6 +73,49 @@ def add_glow(img: Image.Image, radius: float, strength: float = 0.65) -> Image.I
     return glow
 
 
+METAL_BASE = (46, 49, 54)       # acier sombre (bruni)
+METAL_LIGHT = (118, 124, 131)   # reflet du biseau, côté haut-gauche
+METAL_DARK = (20, 22, 25)       # ombre du biseau, côté bas-droit
+
+
+def _dilate(mask: Image.Image, px: int) -> Image.Image:
+    for _ in range(px):
+        mask = mask.filter(ImageFilter.MaxFilter(3))
+    return mask
+
+
+def _shift(mask: Image.Image, dx: int, dy: int) -> Image.Image:
+    out = Image.new("L", mask.size, 0)
+    out.paste(mask, (dx, dy))
+    return out
+
+
+def metal_framed_lume(lume: Image.Image, frame: int, glow_radius: float) -> Image.Image:
+    """Matière luminescente (masque `lume`) sertie dans un contour métallique sombre biseauté,
+    avec un halo de lumière qui déborde autour du métal."""
+    outer = _dilate(lume, frame)
+    k = max(1, frame // 2)
+    ring = ImageChops.subtract(outer, lume)
+    hl = ImageChops.multiply(ring, ImageChops.subtract(outer, _shift(outer, k, k)))
+    sh = ImageChops.multiply(ring, ImageChops.subtract(outer, _shift(outer, -k, -k)))
+
+    img = Image.new("RGBA", lume.size, METAL_BASE + (0,))
+    img.putalpha(outer)
+    for color, m in ((METAL_LIGHT, hl.point(lambda v: int(v * 0.7))), (METAL_DARK, sh)):
+        layer = Image.new("RGBA", lume.size, color + (0,))
+        layer.putalpha(m)
+        img.alpha_composite(layer)
+    fill = Image.new("RGBA", lume.size, LUME[:3] + (0,))
+    fill.putalpha(lume)
+    img.alpha_composite(fill)
+
+    glow_a = lume.filter(ImageFilter.GaussianBlur(glow_radius)).point(lambda v: int(min(255, v * 1.05)))
+    glow = Image.new("RGBA", lume.size, LUME_GLOW + (0,))
+    glow.putalpha(glow_a)
+    glow.alpha_composite(img)
+    return glow
+
+
 
 
 # --------------------------------------------------------------------------
@@ -87,12 +130,12 @@ def hand_image(width: int, tip: int, tail: int, kind: str) -> Image.Image:
     if kind == "lume":
         # Aiguille en métal sombre remplie de matière luminescente, avec halo
         P = GLOW_PAD * scale
-        img = Image.new("RGBA", (W + 2 * P, H + 2 * P), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle((P, P, P + W - 1, P + H - 1), radius=W // 2, fill=(70, 74, 78, 255))
-        b = int(1.5 * scale)
-        d.rounded_rectangle((P + b, P + b, P + W - 1 - b, P + H - 1 - b), radius=W // 2 - b, fill=LUME)
-        img = add_glow(img, radius=3.5 * scale)
+        b = int(2.2 * scale)  # épaisseur du contour métallique
+        mask = Image.new("L", (W + 2 * P, H + 2 * P), 0)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            (P + b, P + b, P + W - 1 - b, P + H - 1 - b), radius=W // 2 - b, fill=255
+        )
+        img = metal_framed_lume(mask, b, glow_radius=3.5 * scale)
         return img.resize((width + 2 * GLOW_PAD, h + 2 * GLOW_PAD), Image.LANCZOS)
     elif kind == "second":
         needle = 4 * scale
@@ -126,7 +169,8 @@ def hand_xml(tag: str, spec, tint: str | None = None, extra: str = "", pad: int 
 FONTS_DIR = os.path.join(ROOT, "tools", "fonts")
 NUMERAL_FONT = os.path.join(FONTS_DIR, "Quicksand-SemiBold.ttf")
 NUMERAL_SIZE = 46        # taille de police sur le canevas 450 px
-NUMERAL_OUTER = 206      # rayon max atteint par le contour de chaque chiffre (au plus près du bord)
+NUMERAL_FRAME = 1.8      # contour métallique autour de chaque chiffre
+NUMERAL_OUTER = 204      # rayon max atteint par le contour de chaque chiffre (au plus près du bord)
 TICK_R0, TICK_R1 = 211, 218  # graduations des minutes (index des heures supprimés)
 TICK_WIDTH = 2.4
 NUMERAL_COLOR = LUME  # même matière luminescente que les aiguilles
@@ -150,6 +194,7 @@ def numerals_image() -> Image.Image:
         for px, py in ((x0, y0), (x1, y1)):
             d.ellipse((px * scale - w / 2, py * scale - w / 2, px * scale + w / 2, py * scale + w / 2), fill=NUMERAL_COLOR)
 
+    glyphs = Image.new("L", img.size, 0)
     for n in range(1, 13):
         txt = str(n)
         l, t, r, b = d.textbbox((0, 0), txt, font=font)
@@ -169,8 +214,12 @@ def numerals_image() -> Image.Image:
             lo, hi = (mid, hi) if far < NUMERAL_OUTER * scale else (lo, mid)
         cx = C * scale + ux * lo
         cy = C * scale + uy * lo
-        d.text((cx - (gw + 4) / 2 + 2 - l, cy - (gh + 4) / 2 + 2 - t), txt, font=font, fill=NUMERAL_COLOR)
+        ImageDraw.Draw(glyphs).text(
+            (cx - (gw + 4) / 2 + 2 - l, cy - (gh + 4) / 2 + 2 - t), txt, font=font, fill=255
+        )
+    # Graduations : luminescent simple ; chiffres : sertis de métal sombre
     img = add_glow(img, radius=4 * scale)
+    img.alpha_composite(metal_framed_lume(glyphs, int(NUMERAL_FRAME * scale), glow_radius=4 * scale))
     return img.resize((SIZE, SIZE), Image.LANCZOS)
 
 
