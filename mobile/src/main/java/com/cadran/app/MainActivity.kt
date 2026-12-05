@@ -51,15 +51,6 @@ class MainActivity : AppCompatActivity() {
 
         setupThemes()
 
-        // Un appui sur l'aperçu alterne entre chiffres arabes orientaux et occidentaux.
-        var western = false
-        findViewById<ImageView>(R.id.preview).setOnClickListener { v ->
-            western = !western
-            (v as ImageView).setImageResource(
-                if (western) R.drawable.watchface_preview_western else R.drawable.watchface_preview
-            )
-        }
-
         findViewById<View>(R.id.btnStore).setOnClickListener { openStore() }
         findViewById<View>(R.id.btnSend).setOnClickListener { shareWatchFace() }
         findViewById<View>(R.id.btnSave).setOnClickListener { saveToDownloads() }

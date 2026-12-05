@@ -127,26 +127,21 @@ def inlay_image(width: int, tip: int, start: int) -> Image.Image:
 # Chiffres 1 à 12 (police Quicksand semi-grasse, licence OFL, voir tools/fonts)
 # --------------------------------------------------------------------------
 FONTS_DIR = os.path.join(ROOT, "tools", "fonts")
-EASTERN_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
-# Styles de chiffres : (id, clé de chaîne, ressource, police, taille, chiffres orientaux ?)
-NUMERAL_STYLES = [
-    ("0", "num_eastern", "numerals_eastern", os.path.join(FONTS_DIR, "ReadexPro-Medium-Arabic.ttf"), 44, True),
-    ("1", "num_western", "numerals_western", os.path.join(FONTS_DIR, "Quicksand-SemiBold.ttf"), 46, False),
-]
+NUMERAL_FONT = os.path.join(FONTS_DIR, "Quicksand-SemiBold.ttf")
+NUMERAL_SIZE = 46        # taille de police sur le canevas 450 px
 NUMERAL_RADIUS = 164     # distance du centre au centre de chaque chiffre
 NUMERAL_COLOR = (236, 236, 226, 255)  # blanc cassé « luminescent »
 
 
-def numerals_image(style=NUMERAL_STYLES[0]) -> Image.Image:
-    """Calque transparent 450 x 450 contenant les 12 chiffres, droits, autour du cadran."""
-    _sid, _key, _res, font_path, size, eastern = style
+def numerals_image() -> Image.Image:
+    """Calque transparent 450 x 450 contenant les chiffres 1 à 12, droits, autour du cadran."""
     scale = 4
     img = Image.new("RGBA", (SIZE * scale, SIZE * scale), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    font = ImageFont.truetype(font_path, size * scale)
+    font = ImageFont.truetype(NUMERAL_FONT, NUMERAL_SIZE * scale)
     for n in range(1, 13):
         cx, cy = polar(NUMERAL_RADIUS, n * 30)
-        txt = str(n).translate(EASTERN_DIGITS) if eastern else str(n)
+        txt = str(n)
         l, t, r, b = d.textbbox((0, 0), txt, font=font)
         # centrage optique sur la boîte englobante réelle des chiffres
         x = cx * scale - (l + r) / 2
@@ -156,22 +151,12 @@ def numerals_image(style=NUMERAL_STYLES[0]) -> Image.Image:
 
 
 def numerals_xml() -> str:
-    opts = "\n".join(
-        f"""      <ListOption id="{sid}">
-        <Group name="numerals_group_{sid}" x="0" y="0" width="{SIZE}" height="{SIZE}">
-          <PartImage name="{res}" x="0" y="0" width="{SIZE}" height="{SIZE}">
-            <Image resource="{res}"/>
-          </PartImage>
-          <Variant mode="AMBIENT" target="alpha" value="170"/>
-        </Group>
-      </ListOption>"""
-        for sid, _key, res, *_ in NUMERAL_STYLES
-    )
     return f"""
-    <!-- Chiffres 1 à 12 (arabes orientaux ou occidentaux, au choix) -->
-    <ListConfiguration id="numerals">
-{opts}
-    </ListConfiguration>"""
+    <!-- Chiffres 1 à 12 -->
+    <PartImage name="numerals" x="0" y="0" width="{SIZE}" height="{SIZE}">
+      <Image resource="numerals"/>
+      <Variant mode="AMBIENT" target="alpha" value="170"/>
+    </PartImage>"""
 
 
 # --------------------------------------------------------------------------
@@ -438,16 +423,12 @@ def user_configs_xml() -> str:
         f'      <ColorOption id="{tid}" displayName="{key}" colors="{a} {b}"/>' for tid, key, a, b in THEMES
     )
     bgs = "\n".join(f'      <ListOption id="{bid}" displayName="{key}"/>' for bid, key, *_ in BACKGROUNDS)
-    nums = "\n".join(f'      <ListOption id="{sid}" displayName="{key}"/>' for sid, key, *_ in NUMERAL_STYLES)
     return f"""  <UserConfigurations>
     <ColorConfiguration id="themeColor" displayName="config_color" defaultValue="0">
 {colors}
     </ColorConfiguration>
     <ListConfiguration id="background" displayName="config_background" defaultValue="3">
 {bgs}
-    </ListConfiguration>
-    <ListConfiguration id="numerals" displayName="config_numerals" defaultValue="0">
-{nums}
     </ListConfiguration>
     <BooleanConfiguration id="showSeconds" displayName="config_seconds" defaultValue="TRUE"/>
   </UserConfigurations>"""
@@ -497,7 +478,7 @@ def find_font(bold=False):
     return None
 
 
-def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], numerals=NUMERAL_STYLES[0], out_size=450) -> Image.Image:
+def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Image:
     S = 4
     N = SIZE * S
     accent = hex_rgba(theme[2])
@@ -534,7 +515,7 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], numerals=NUMERAL_STYLES[0
         else:
             line(204, 214, i * 6, (107, 107, 107, 255), 2)
 
-    img.alpha_composite(numerals_image(numerals).resize((N, N), Image.LANCZOS))
+    img.alpha_composite(numerals_image().resize((N, N), Image.LANCZOS))
 
     fr = find_font(False)
     fb = find_font(True)
@@ -624,21 +605,14 @@ def main():
     inlay_image(HOUR_INLAY[1], HOUR_INLAY[2], -HOUR_INLAY[3]).save(os.path.join(drawable, HOUR_INLAY[0] + ".png"))
     inlay_image(MINUTE_INLAY[1], MINUTE_INLAY[2], -MINUTE_INLAY[3]).save(os.path.join(drawable, MINUTE_INLAY[0] + ".png"))
 
-    for style in NUMERAL_STYLES:
-        numerals_image(style).save(os.path.join(drawable, style[2] + ".png"))
+    numerals_image().save(os.path.join(drawable, "numerals.png"))
     TAPISSERIE.save(os.path.join(drawable, "tapisserie.png"))
-    old = os.path.join(drawable, "numerals.png")
-    if os.path.exists(old):
-        os.remove(old)
 
     with open(os.path.join(raw, "watchface.xml"), "w", encoding="utf-8") as f:
         f.write(watchface_xml())
 
     render_preview(out_size=300).save(os.path.join(drawable, "preview.png"))
     render_preview(out_size=600).save(os.path.join(mobile_drawable, "watchface_preview.png"))
-    render_preview(numerals=NUMERAL_STYLES[1], out_size=600).save(
-        os.path.join(mobile_drawable, "watchface_preview_western.png")
-    )
     # Aperçus de chaque thème pour l'app téléphone
     for tid, key, *_ in THEMES:
         render_preview(theme=THEMES[int(tid)], out_size=240).save(

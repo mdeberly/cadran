@@ -4,7 +4,6 @@
     <string name="subtitle">Cadran analogique pour Galaxy Watch6 (Wear OS)</string>
 
     <string name="themes_title">Couleurs disponibles</string>
-    <string name="preview_hint">Touchez l\'aperçu pour voir les chiffres ١٢ ou 12.</string>
     <string name="themes_hint">Choisissez la couleur directement sur la montre (appui long sur le cadran ▸ Personnaliser) ou dans Galaxy Wearable.</string>
 
     <string name="install_title">Installer sur la montre</string>
@@ -26,7 +25,7 @@
     <string name="btn_wearable">Ouvrir Galaxy Wearable</string>
 
     <string name="customize_title">Personnalisation</string>
-    <string name="customize_body">• Chiffres arabes orientaux (١٢) ou occidentaux (12)\n• 7 couleurs d\'accent\n• 4 fonds : tapisserie noire, noir, graphite, bleu nuit\n• Trotteuse activable / désactivable\n• 3 complications au choix (par défaut : batterie, pas, lever/coucher du soleil)\n• Mode Always On Display économe en énergie</string>
+    <string name="customize_body">• 7 couleurs d\'accent\n• 4 fonds : tapisserie noire, noir, graphite, bleu nuit\n• Trotteuse activable / désactivable\n• 3 complications au choix (par défaut : batterie, pas, lever/coucher du soleil)\n• Mode Always On Display économe en énergie</string>
 
     <string name="share_title">Envoyer le cadran avec…</string>
     <string name="saved_ok">APK enregistré dans Téléchargements : %1$s</string>

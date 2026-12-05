@@ -19,10 +19,6 @@
       <ListOption id="1" displayName="bg_graphite"/>
       <ListOption id="2" displayName="bg_navy"/>
     </ListConfiguration>
-    <ListConfiguration id="numerals" displayName="config_numerals" defaultValue="0">
-      <ListOption id="0" displayName="num_eastern"/>
-      <ListOption id="1" displayName="num_western"/>
-    </ListConfiguration>
     <BooleanConfiguration id="showSeconds" displayName="config_seconds" defaultValue="TRUE"/>
   </UserConfigurations>
   <Scene backgroundColor="#FF000000">
@@ -165,25 +161,11 @@
       <Variant mode="AMBIENT" target="alpha" value="170"/>
     </PartDraw>
 
-    <!-- Chiffres 1 à 12 (arabes orientaux ou occidentaux, au choix) -->
-    <ListConfiguration id="numerals">
-      <ListOption id="0">
-        <Group name="numerals_group_0" x="0" y="0" width="450" height="450">
-          <PartImage name="numerals_eastern" x="0" y="0" width="450" height="450">
-            <Image resource="numerals_eastern"/>
-          </PartImage>
-          <Variant mode="AMBIENT" target="alpha" value="170"/>
-        </Group>
-      </ListOption>
-      <ListOption id="1">
-        <Group name="numerals_group_1" x="0" y="0" width="450" height="450">
-          <PartImage name="numerals_western" x="0" y="0" width="450" height="450">
-            <Image resource="numerals_western"/>
-          </PartImage>
-          <Variant mode="AMBIENT" target="alpha" value="170"/>
-        </Group>
-      </ListOption>
-    </ListConfiguration>
+    <!-- Chiffres 1 à 12 -->
+    <PartImage name="numerals" x="0" y="0" width="450" height="450">
+      <Image resource="numerals"/>
+      <Variant mode="AMBIENT" target="alpha" value="170"/>
+    </PartImage>
 
     <!-- Date : « SAM. 5 » -->
     <PartText name="date" x="125" y="94" width="200" height="34">
