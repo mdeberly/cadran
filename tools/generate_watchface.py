@@ -294,7 +294,7 @@ def numerals_image() -> Image.Image:
 # Inscriptions du cadran : monogramme doré « M.D. » + « 1986 » en haut,
 # « CHRONOMÈTRE / AUTOMATIQUE » en bas
 # --------------------------------------------------------------------------
-MONOGRAM_TEXT, MONOGRAM_FONT, MONOGRAM_SIZE, MONOGRAM_Y = "M.D.", "GreatVibes-Regular.ttf", 50, 118
+MONOGRAM_TEXT, MONOGRAM_FONT, MONOGRAM_SIZE, MONOGRAM_Y = "M.D.", "GreatVibes-Regular.ttf", 44, 118
 YEAR_TEXT, YEAR_FONT, YEAR_SIZE, YEAR_Y = "1986", "Saira-BoldItalic.ttf", 17, 158
 LOWER_LINES = ["CHRONOMÈTRE", "AUTOMATIQUE"]
 LOWER_FONT, LOWER_SIZE, LOWER_Y, LOWER_GAP = "Michroma-Regular.ttf", 12.5, 290, 19
