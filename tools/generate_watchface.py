@@ -29,16 +29,6 @@ MOBILE_RES = os.path.join(ROOT, "mobile", "src", "main", "res")
 SIZE = 450
 C = SIZE / 2
 
-# Thèmes de couleur : (id, clé de chaîne, couleur d'accent, couleur secondaire)
-THEMES = [
-    ("0", "theme_orange", "#FFFF7A1A", "#FF5C2B05"),
-    ("1", "theme_blue", "#FF3DA5FF", "#FF0D3157"),
-    ("2", "theme_green", "#FF3DDC84", "#FF0E4A2A"),
-    ("3", "theme_red", "#FFFF4D5E", "#FF5A1219"),
-    ("4", "theme_purple", "#FFB388FF", "#FF35225C"),
-    ("5", "theme_gold", "#FFE6C068", "#FF4D3D16"),
-    ("6", "theme_white", "#FFFFFFFF", "#FF3A3A3A"),
-]
 
 # Fonds : (id, clé de chaîne, couleur centre, couleur bord) ; couleurs None = image « tapisserie »
 BACKGROUNDS = [
@@ -48,8 +38,6 @@ BACKGROUNDS = [
     ("2", "bg_navy", "#FF1A2A4F", "#FF03060E"),
 ]
 
-ACCENT = "[CONFIGURATION.themeColor.0]"
-ACCENT_DIM = "[CONFIGURATION.themeColor.1]"
 
 # Géométrie des aiguilles : (fichier, largeur, longueur vers la pointe, longueur de queue)
 # Aiguilles « bâton » : largeur constante de l'axe jusqu'à la pointe, terminées en pointe.
@@ -335,11 +323,6 @@ def background_xml() -> str:
         opts.append(f"""      <ListOption id="{bid}">
         <Group name="background_{bid}" x="0" y="0" width="{SIZE}" height="{SIZE}">
 {fill}
-          <PartDraw name="bg_ring_{bid}" x="0" y="0" width="{SIZE}" height="{SIZE}">
-            <Ellipse x="4" y="4" width="{SIZE - 8}" height="{SIZE - 8}">
-              <Stroke color="{ACCENT_DIM}" thickness="3"/>
-            </Ellipse>
-          </PartDraw>
           <Variant mode="AMBIENT" target="alpha" value="0"/>
         </Group>
       </ListOption>""")
@@ -437,14 +420,8 @@ def hands_xml() -> str:
 
 
 def user_configs_xml() -> str:
-    colors = "\n".join(
-        f'      <ColorOption id="{tid}" displayName="{key}" colors="{a} {b}"/>' for tid, key, a, b in THEMES
-    )
     bgs = "\n".join(f'      <ListOption id="{bid}" displayName="{key}"/>' for bid, key, *_ in BACKGROUNDS)
     return f"""  <UserConfigurations>
-    <ColorConfiguration id="themeColor" displayName="config_color" defaultValue="0">
-{colors}
-    </ColorConfiguration>
     <ListConfiguration id="background" displayName="config_background" defaultValue="3">
 {bgs}
     </ListConfiguration>
@@ -492,11 +469,9 @@ def find_font(bold=False):
     return None
 
 
-def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Image:
+def render_preview(bg=BACKGROUNDS[0], out_size=450) -> Image.Image:
     S = 4
     N = SIZE * S
-    accent = hex_rgba(theme[2])
-    accent_dim = hex_rgba(theme[3])
     img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     # fond : tapisserie ou dégradé radial
@@ -511,7 +486,6 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
         col = tuple(int(c0[k] + (c1[k] - c0[k]) * t) for k in range(3)) + (255,)
         r = C * S * t
         d.ellipse((N / 2 - r, N / 2 - r, N / 2 + r, N / 2 + r), fill=col)
-    d.ellipse((4 * S, 4 * S, N - 4 * S, N - 4 * S), outline=accent_dim, width=3 * S)
 
 
     img.alpha_composite(numerals_image().resize((N, N), Image.LANCZOS))
@@ -593,11 +567,12 @@ def main():
 
     render_preview(out_size=300).save(os.path.join(drawable, "preview.png"))
     render_preview(out_size=600).save(os.path.join(mobile_drawable, "watchface_preview.png"))
-    # Aperçus de chaque thème pour l'app téléphone
-    for tid, key, *_ in THEMES:
-        render_preview(theme=THEMES[int(tid)], out_size=240).save(
-            os.path.join(mobile_drawable, f"preview_{key}.png")
-        )
+    # Aperçus de chaque fond pour l'app téléphone
+    for bg in BACKGROUNDS:
+        render_preview(bg=bg, out_size=240).save(os.path.join(mobile_drawable, f"preview_{bg[1]}.png"))
+    for f in os.listdir(mobile_drawable):
+        if f.startswith("preview_theme_"):
+            os.remove(os.path.join(mobile_drawable, f))
     print("Cadran généré.")
 
 

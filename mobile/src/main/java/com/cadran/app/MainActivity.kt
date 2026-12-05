@@ -27,15 +27,12 @@ class MainActivity : AppCompatActivity() {
         const val GALAXY_WEARABLE = "com.samsung.android.app.watchmanager"
     }
 
-    /** Aperçus des thèmes de couleur proposés sur la montre. */
-    private val themePreviews = listOf(
-        R.drawable.preview_theme_orange,
-        R.drawable.preview_theme_blue,
-        R.drawable.preview_theme_green,
-        R.drawable.preview_theme_red,
-        R.drawable.preview_theme_purple,
-        R.drawable.preview_theme_gold,
-        R.drawable.preview_theme_white,
+    /** Aperçus des fonds proposés sur la montre. */
+    private val backgroundPreviews = listOf(
+        R.drawable.preview_bg_tapisserie,
+        R.drawable.preview_bg_black,
+        R.drawable.preview_bg_graphite,
+        R.drawable.preview_bg_navy,
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,7 +46,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        setupThemes()
+        setupBackgrounds()
 
         findViewById<View>(R.id.btnStore).setOnClickListener { openStore() }
         findViewById<View>(R.id.btnSend).setOnClickListener { shareWatchFace() }
@@ -60,14 +57,14 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.version).text = getString(R.string.version, versionName)
     }
 
-    private fun setupThemes() {
-        val container = findViewById<LinearLayout>(R.id.themes)
+    private fun setupBackgrounds() {
+        val container = findViewById<LinearLayout>(R.id.backgrounds)
         val preview = findViewById<ImageView>(R.id.preview)
-        themePreviews.forEach { res ->
+        backgroundPreviews.forEach { res ->
             val thumb = ImageView(this).apply {
                 setImageResource(res)
                 layoutParams = LinearLayout.LayoutParams(72.dp, 72.dp).apply { marginEnd = 12.dp }
-                contentDescription = getString(R.string.themes_title)
+                contentDescription = getString(R.string.backgrounds_title)
                 setOnClickListener { preview.setImageResource(res) }
             }
             container.addView(thumb)

@@ -21,7 +21,6 @@ L'APK de la montre est aussi embarqué dans l'app téléphone (bouton « Envoyer
 - Guichet de date à 3 heures, contre le chiffre 3 : fond noir uni, texte blanc tamisé, jour en français sur 3 lettres + date (« SAM  5 »)
 - Uniquement heures, minutes, secondes : aucune complication
 - Personnalisable sur la montre ou dans Galaxy Wearable :
-  - 7 couleurs d'accent (orange, bleu, vert, rouge, violet, or, blanc)
   - 4 fonds (tapisserie noire, noir, graphite, bleu nuit)
   - trotteuse activable/désactivable
 - Mode Always On Display allégé : fond et trotteuse masqués, chiffres, graduations et aiguilles atténués

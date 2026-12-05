@@ -41,7 +41,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="@string/themes_title"
+            android:text="@string/backgrounds_title"
             android:textAppearance="@style/Cadran.SectionTitle" />
 
         <HorizontalScrollView
@@ -51,7 +51,7 @@
             android:scrollbars="none">
 
             <LinearLayout
-                android:id="@+id/themes"
+                android:id="@+id/backgrounds"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal" />
@@ -61,7 +61,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/themes_hint"
+            android:text="@string/backgrounds_hint"
             android:textAppearance="@style/Cadran.Body" />
 
         <!-- Installation -->

@@ -2,17 +2,8 @@
 <resources>
     <string name="watchface_name">Cadran</string>
 
-    <string name="config_color">Couleur</string>
     <string name="config_background">Fond</string>
     <string name="config_seconds">Trotteuse</string>
-
-    <string name="theme_orange">Orange</string>
-    <string name="theme_blue">Bleu</string>
-    <string name="theme_green">Vert</string>
-    <string name="theme_red">Rouge</string>
-    <string name="theme_purple">Violet</string>
-    <string name="theme_gold">Or</string>
-    <string name="theme_white">Blanc</string>
 
     <string name="bg_black">Noir</string>
     <string name="bg_graphite">Graphite</string>

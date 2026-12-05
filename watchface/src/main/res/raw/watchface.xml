@@ -4,15 +4,6 @@
   <Metadata key="CLOCK_TYPE" value="ANALOG"/>
   <Metadata key="PREVIEW_TIME" value="10:08:32"/>
   <UserConfigurations>
-    <ColorConfiguration id="themeColor" displayName="config_color" defaultValue="0">
-      <ColorOption id="0" displayName="theme_orange" colors="#FFFF7A1A #FF5C2B05"/>
-      <ColorOption id="1" displayName="theme_blue" colors="#FF3DA5FF #FF0D3157"/>
-      <ColorOption id="2" displayName="theme_green" colors="#FF3DDC84 #FF0E4A2A"/>
-      <ColorOption id="3" displayName="theme_red" colors="#FFFF4D5E #FF5A1219"/>
-      <ColorOption id="4" displayName="theme_purple" colors="#FFB388FF #FF35225C"/>
-      <ColorOption id="5" displayName="theme_gold" colors="#FFE6C068 #FF4D3D16"/>
-      <ColorOption id="6" displayName="theme_white" colors="#FFFFFFFF #FF3A3A3A"/>
-    </ColorConfiguration>
     <ListConfiguration id="background" displayName="config_background" defaultValue="3">
       <ListOption id="3" displayName="bg_tapisserie"/>
       <ListOption id="0" displayName="bg_black"/>
@@ -29,11 +20,6 @@
           <PartImage name="bg_tapisserie" x="0" y="0" width="450" height="450">
             <Image resource="tapisserie"/>
           </PartImage>
-          <PartDraw name="bg_ring_3" x="0" y="0" width="450" height="450">
-            <Ellipse x="4" y="4" width="442" height="442">
-              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="3"/>
-            </Ellipse>
-          </PartDraw>
           <Variant mode="AMBIENT" target="alpha" value="0"/>
         </Group>
       </ListOption>
@@ -44,11 +30,6 @@
               <Fill color="#FF000000">
                 <RadialGradient centerX="225" centerY="225" radius="225" colors="#FF1C1C1E #FF000000" positions="0 1"/>
               </Fill>
-            </Ellipse>
-          </PartDraw>
-          <PartDraw name="bg_ring_0" x="0" y="0" width="450" height="450">
-            <Ellipse x="4" y="4" width="442" height="442">
-              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="3"/>
             </Ellipse>
           </PartDraw>
           <Variant mode="AMBIENT" target="alpha" value="0"/>
@@ -63,11 +44,6 @@
               </Fill>
             </Ellipse>
           </PartDraw>
-          <PartDraw name="bg_ring_1" x="0" y="0" width="450" height="450">
-            <Ellipse x="4" y="4" width="442" height="442">
-              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="3"/>
-            </Ellipse>
-          </PartDraw>
           <Variant mode="AMBIENT" target="alpha" value="0"/>
         </Group>
       </ListOption>
@@ -78,11 +54,6 @@
               <Fill color="#FF000000">
                 <RadialGradient centerX="225" centerY="225" radius="225" colors="#FF1A2A4F #FF03060E" positions="0 1"/>
               </Fill>
-            </Ellipse>
-          </PartDraw>
-          <PartDraw name="bg_ring_2" x="0" y="0" width="450" height="450">
-            <Ellipse x="4" y="4" width="442" height="442">
-              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="3"/>
             </Ellipse>
           </PartDraw>
           <Variant mode="AMBIENT" target="alpha" value="0"/>
