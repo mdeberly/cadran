@@ -377,9 +377,9 @@ def date_window_xml() -> str:
         <Fill color="#FF000000"/>
       </RoundRectangle>
       <RoundRectangle x="{fx:g}" y="{fy:g}" width="{fw:g}" height="{fh:g}" cornerRadiusX="5" cornerRadiusY="5">
-        <Fill color="#FFB8BCC2">
+        <Fill color="#FF2E3136">
           <LinearGradient startX="{fx:g}" startY="{fy:g}" endX="{fx:g}" endY="{fy + fh:g}"
-              colors="#FFF4F6F8 #FF9DA2A8 #FF5E6268" positions="0 0.55 1"/>
+              colors="#FF767C83 #FF2E3136 #FF141619" positions="0 0.55 1"/>
         </Fill>
       </RoundRectangle>
       <Variant mode="AMBIENT" target="alpha" value="120"/>
@@ -515,8 +515,8 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
     steps_f = int(fy1 - fy0)
     for k in range(steps_f):
         t = k / steps_f
-        v = int(244 - (244 - 157) * min(t / 0.55, 1) - (157 - 94) * max(0, (t - 0.55) / 0.45))
-        d.line((fx0, fy0 + k, fx1, fy0 + k), fill=(v, v + 2, v + 4, 255))
+        v = int(118 - (118 - 46) * min(t / 0.55, 1) - (46 - 20) * max(0, (t - 0.55) / 0.45))
+        d.line((fx0, fy0 + k, fx1, fy0 + k), fill=(v, v + 4, v + 9, 255))
     frame_mask = Image.new("L", (N, N), 0)
     ImageDraw.Draw(frame_mask).rounded_rectangle((fx0, fy0, fx1, fy1), radius=5 * S, fill=255)
     wx0, wy0, wx1, wy1 = WIN_X * S, WIN_Y * S, (WIN_X + WIN_W) * S, (WIN_Y + WIN_H) * S

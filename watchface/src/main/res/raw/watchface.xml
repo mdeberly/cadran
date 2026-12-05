@@ -102,9 +102,9 @@
         <Fill color="#FF000000"/>
       </RoundRectangle>
       <RoundRectangle x="292" y="204" width="100" height="42" cornerRadiusX="5" cornerRadiusY="5">
-        <Fill color="#FFB8BCC2">
+        <Fill color="#FF2E3136">
           <LinearGradient startX="292" startY="204" endX="292" endY="246"
-              colors="#FFF4F6F8 #FF9DA2A8 #FF5E6268" positions="0 0.55 1"/>
+              colors="#FF767C83 #FF2E3136 #FF141619" positions="0 0.55 1"/>
         </Fill>
       </RoundRectangle>
       <Variant mode="AMBIENT" target="alpha" value="120"/>
