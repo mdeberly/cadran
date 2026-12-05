@@ -61,6 +61,12 @@
       </ListOption>
     </ListConfiguration>
 
+    <!-- Inscriptions : monogramme M.D., 1986, CHRONOMÈTRE AUTOMATIQUE -->
+    <PartImage name="dial_text" x="0" y="0" width="450" height="450">
+      <Image resource="dial_text"/>
+      <Variant mode="AMBIENT" target="alpha" value="110"/>
+    </PartImage>
+
     <!-- Chiffres 1 à 12 et graduations des minutes, luminescents -->
     <PartImage name="numerals" x="0" y="0" width="450" height="450">
       <Image resource="numerals"/>

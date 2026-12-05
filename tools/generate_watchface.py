@@ -290,6 +290,98 @@ def numerals_image() -> Image.Image:
     return img.resize((SIZE, SIZE), Image.LANCZOS)
 
 
+# --------------------------------------------------------------------------
+# Inscriptions du cadran : monogramme doré « M.D. » + « 1986 » en haut,
+# « CHRONOMÈTRE / AUTOMATIQUE » en bas
+# --------------------------------------------------------------------------
+MONOGRAM_TEXT, MONOGRAM_FONT, MONOGRAM_SIZE, MONOGRAM_Y = "M.D.", "GreatVibes-Regular.ttf", 50, 118
+YEAR_TEXT, YEAR_FONT, YEAR_SIZE, YEAR_Y = "1986", "Saira-BoldItalic.ttf", 17, 158
+LOWER_LINES = ["CHRONOMÈTRE", "AUTOMATIQUE"]
+LOWER_FONT, LOWER_SIZE, LOWER_Y, LOWER_GAP = "Michroma-Regular.ttf", 12.5, 290, 19
+TEXT_RGB = (184, 182, 176)          # blanc tamisé, comme le guichet
+GOLD_STOPS = [(0.0, (250, 226, 160)), (0.45, (214, 168, 88)), (1.0, (128, 86, 32))]
+GOLD_LIGHT, GOLD_DARK = (255, 240, 196), (78, 50, 14)
+
+
+def _text_mask(size_px: int, text: str, font: ImageFont.FreeTypeFont, cx: float, cy: float) -> Image.Image:
+    m = Image.new("L", (size_px, size_px), 0)
+    d = ImageDraw.Draw(m)
+    l, t, r, b = d.textbbox((0, 0), text, font=font)
+    d.text((cx - (l + r) / 2, cy - (t + b) / 2), text, font=font, fill=255)
+    return m
+
+
+def _vertical_gradient(size, y0, y1, stops):
+    """Image RGB : dégradé vertical entre y0 et y1 selon une liste (position, couleur)."""
+    w, h = size
+    col = Image.new("RGB", (1, h))
+    px = col.load()
+    for y in range(h):
+        t = min(1.0, max(0.0, (y - y0) / max(1, y1 - y0)))
+        for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
+            if p0 <= t <= p1:
+                u = (t - p0) / (p1 - p0)
+                px[0, y] = tuple(int(c0[k] + (c1[k] - c0[k]) * u) for k in range(3))
+                break
+    return col.resize((w, h))
+
+
+def dial_text_image() -> Image.Image:
+    scale = 4
+    N = SIZE * scale
+    fonts = lambda name, sz: ImageFont.truetype(os.path.join(FONTS_DIR, name), int(sz * scale))
+    img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+
+    # Monogramme doré appliqué (relief) : ombre portée, dégradé or, biseau
+    mono = _text_mask(N, MONOGRAM_TEXT, fonts(MONOGRAM_FONT, MONOGRAM_SIZE), C * scale, MONOGRAM_Y * scale)
+    mono = _dilate(mono, 1)  # trait légèrement épaissi pour rester lisible sur la montre
+    bbox = mono.getbbox()
+    shadow = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    shadow.putalpha(mono.filter(ImageFilter.GaussianBlur(1.4 * scale)).point(lambda v: int(v * 0.9)))
+    img.alpha_composite(shadow, (int(1.2 * scale), int(1.8 * scale)))
+    gold = _vertical_gradient((N, N), bbox[1], bbox[3], GOLD_STOPS).convert("RGBA")
+    gold.putalpha(mono)
+    img.alpha_composite(gold)
+    k = 2
+    for color, m in (
+        (GOLD_LIGHT, ImageChops.subtract(mono, _shift(mono, k, k)).point(lambda v: int(v * 0.8))),
+        (GOLD_DARK, ImageChops.subtract(mono, _shift(mono, -k, -k)).point(lambda v: int(v * 0.8))),
+    ):
+        layer = Image.new("RGBA", (N, N), color + (0,))
+        layer.putalpha(m)
+        img.alpha_composite(layer)
+
+    # Textes imprimés (blanc tamisé)
+    def printed(text, font_name, size, y, tracking=0.0):
+        font = fonts(font_name, size)
+        d = ImageDraw.Draw(img)
+        if tracking:
+            widths = [d.textlength(ch, font=font) for ch in text]
+            total = sum(widths) + tracking * scale * (len(text) - 1)
+            x = C * scale - total / 2
+            l, t, r, b = d.textbbox((0, 0), "H", font=font)
+            for ch, w in zip(text, widths):
+                d.text((x, y * scale - (t + b) / 2), ch, font=font, fill=TEXT_RGB + (255,))
+                x += w + tracking * scale
+        else:
+            l, t, r, b = d.textbbox((0, 0), text, font=font)
+            d.text((C * scale - (l + r) / 2, y * scale - (t + b) / 2), text, font=font, fill=TEXT_RGB + (255,))
+
+    printed(YEAR_TEXT, YEAR_FONT, YEAR_SIZE, YEAR_Y)
+    for i, line in enumerate(LOWER_LINES):
+        printed(line, LOWER_FONT, LOWER_SIZE, LOWER_Y + i * LOWER_GAP, tracking=0.6)
+    return img.resize((SIZE, SIZE), Image.LANCZOS)
+
+
+def dial_text_xml() -> str:
+    return f"""
+    <!-- Inscriptions : monogramme M.D., 1986, CHRONOMÈTRE AUTOMATIQUE -->
+    <PartImage name="dial_text" x="0" y="0" width="{SIZE}" height="{SIZE}">
+      <Image resource="dial_text"/>
+      <Variant mode="AMBIENT" target="alpha" value="110"/>
+    </PartImage>"""
+
+
 def numerals_xml() -> str:
     return f"""
     <!-- Chiffres 1 à 12 et graduations des minutes, luminescents -->
@@ -482,6 +574,7 @@ def watchface_xml() -> str:
 {user_configs_xml()}
   <Scene backgroundColor="#FF000000">
 {background_xml()}
+{dial_text_xml()}
 {numerals_xml()}
 {date_window_xml()}
 {hands_xml()}
@@ -532,6 +625,7 @@ def render_preview(bg=BACKGROUNDS[0], out_size=450) -> Image.Image:
         d.ellipse((N / 2 - r, N / 2 - r, N / 2 + r, N / 2 + r), fill=col)
 
 
+    img.alpha_composite(DIAL_TEXT.resize((N, N), Image.LANCZOS))
     img.alpha_composite(numerals_image().resize((N, N), Image.LANCZOS))
 
     fr = find_font(False)
@@ -590,6 +684,7 @@ def render_preview(bg=BACKGROUNDS[0], out_size=450) -> Image.Image:
 
 
 TAPISSERIE = tapisserie_image()
+DIAL_TEXT = dial_text_image()
 
 
 def main():
@@ -604,6 +699,7 @@ def main():
     hand_image(*SECOND[1:], "second").save(os.path.join(drawable, SECOND[0] + ".png"))
 
     numerals_image().save(os.path.join(drawable, "numerals.png"))
+    DIAL_TEXT.save(os.path.join(drawable, "dial_text.png"))
     TAPISSERIE.save(os.path.join(drawable, "tapisserie.png"))
 
     with open(os.path.join(raw, "watchface.xml"), "w", encoding="utf-8") as f:
