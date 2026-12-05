@@ -193,10 +193,49 @@ FONTS_DIR = os.path.join(ROOT, "tools", "fonts")
 NUMERAL_FONT = os.path.join(FONTS_DIR, "Quicksand-SemiBold.ttf")
 NUMERAL_SIZE = 46        # taille de police sur le canevas 450 px
 NUMERAL_FRAME = 1.8      # contour métallique autour de chaque chiffre
-NUMERAL_OUTER = 204      # rayon max atteint par le contour de chaque chiffre (au plus près du bord)
-TICK_R0, TICK_R1 = 211, 218  # graduations des minutes (index des heures supprimés)
+NUMERAL_OUTER = 196      # rayon max atteint par le contour de chaque chiffre
+# Index des heures : blocs d'acier appliqués en relief contre le bord, insert luminescent
+INDEX_W, INDEX_L = 13, 20    # largeur, longueur (radiale)
+INDEX_R1 = 222               # extrémité extérieure (bord du cadran : 225)
+INDEX_FRAME = 3.6            # épaisseur du métal autour de l'insert
+TICK_R0, TICK_R1 = 211, 218  # graduations des minutes (entre les index des heures)
 TICK_WIDTH = 2.4
 NUMERAL_COLOR = LUME  # même matière luminescente que les aiguilles
+
+
+def hour_indices_layer(scale: int) -> Image.Image:
+    """12 index rectangulaires en acier, en relief, collés au bord, avec ombre portée."""
+    N = SIZE * scale
+    layer = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    # Index dessiné droit (vertical) sur une petite vignette, puis tourné à sa position
+    box = 40 * scale
+    c = box / 2
+    w, l = INDEX_W * scale, INDEX_L * scale
+    outer = Image.new("L", (box, box), 0)
+    ImageDraw.Draw(outer).rounded_rectangle((c - w / 2, c - l / 2, c + w / 2, c + l / 2), radius=1.5 * scale, fill=255)
+    b = int(INDEX_FRAME * scale)
+    lume = outer.filter(ImageFilter.MinFilter(2 * b + 1))
+    piece = metal_framed_lume(lume, b, glow_radius=2.5 * scale, outer=outer)
+    r_mid = INDEX_R1 - INDEX_L / 2
+    for n in range(12):
+        deg = n * 30
+        rot = piece.rotate(-deg, resample=Image.BICUBIC)
+        # le biseau reste éclairé depuis le haut-gauche quelle que soit l'orientation
+        rot_outer = outer.rotate(-deg, resample=Image.BICUBIC)
+        k = max(1, b // 2)
+        hl = ImageChops.subtract(rot_outer, _shift(rot_outer, k, k))
+        light = Image.new("RGBA", rot.size, METAL_LIGHT + (0,))
+        light.putalpha(hl.point(lambda v: int(v * 0.55)))
+        cx, cy = polar(r_mid, deg)
+        x, y = int(cx * scale - c), int(cy * scale - c)
+        # ombre portée (relief) décalée vers le bas-droite
+        shadow_a = rot_outer.filter(ImageFilter.GaussianBlur(1.6 * scale)).point(lambda v: int(v * 0.85))
+        shadow = Image.new("RGBA", rot.size, (0, 0, 0, 0))
+        shadow.putalpha(shadow_a)
+        layer.alpha_composite(shadow, (x + int(1.6 * scale), y + int(2.2 * scale)))
+        layer.alpha_composite(rot, (x, y))
+        layer.alpha_composite(light, (x, y))
+    return layer
 
 
 def numerals_image() -> Image.Image:
@@ -243,6 +282,7 @@ def numerals_image() -> Image.Image:
     # Graduations : luminescent simple ; chiffres : sertis de métal sombre
     img = add_glow(img, radius=4 * scale)
     img.alpha_composite(metal_framed_lume(glyphs, int(NUMERAL_FRAME * scale), glow_radius=4 * scale))
+    img.alpha_composite(hour_indices_layer(scale))
     return img.resize((SIZE, SIZE), Image.LANCZOS)
 
 
@@ -335,7 +375,7 @@ def background_xml() -> str:
 # [DAY_OF_WEEK] : 1 = dimanche ... 7 = samedi (spécification WFF)
 DAYS_FR = ["DIM", "LUN", "MAR", "MER", "JEU", "VEN", "SAM"]
 WIN_W, WIN_H = 92, 34          # ouverture du guichet
-WIN_CX, WIN_CY = 342, C        # centre : collé au chiffre 3 (son halo commence à x = 406)
+WIN_CX, WIN_CY = 336, C        # centre : collé au chiffre 3 (son halo commence à x = 398)
 DATE_TEXT = "#FFA8A6A0"         # blanc « assombri par l'obscurité »
 DATE_TEXT_RGB = (168, 166, 160)
 WIN_FRAME = 4                  # épaisseur du cadre en acier

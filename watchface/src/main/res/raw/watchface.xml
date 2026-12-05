@@ -69,12 +69,12 @@
 
     <!-- Guichet de date à 3 heures -->
     <PartDraw name="date_window_frame" x="0" y="0" width="450" height="450">
-      <RoundRectangle x="291" y="203" width="102" height="44" cornerRadiusX="6" cornerRadiusY="6">
+      <RoundRectangle x="285" y="203" width="102" height="44" cornerRadiusX="6" cornerRadiusY="6">
         <Fill color="#FF000000"/>
       </RoundRectangle>
-      <RoundRectangle x="292" y="204" width="100" height="42" cornerRadiusX="5" cornerRadiusY="5">
+      <RoundRectangle x="286" y="204" width="100" height="42" cornerRadiusX="5" cornerRadiusY="5">
         <Fill color="#FF2E3136">
-          <LinearGradient startX="292" startY="204" endX="292" endY="246"
+          <LinearGradient startX="286" startY="204" endX="286" endY="246"
               colors="#FF767C83 #FF2E3136 #FF141619" positions="0 0.55 1"/>
         </Fill>
       </RoundRectangle>
@@ -82,7 +82,7 @@
     </PartDraw>
     <!-- Fond du guichet : noir uni -->
     <PartDraw name="date_window_paper" x="0" y="0" width="450" height="450">
-      <RoundRectangle x="296" y="208" width="92" height="34" cornerRadiusX="3" cornerRadiusY="3">
+      <RoundRectangle x="290" y="208" width="92" height="34" cornerRadiusX="3" cornerRadiusY="3">
         <Fill color="#FF000000"/>
       </RoundRectangle>
     </PartDraw>
@@ -98,7 +98,7 @@
           <Expression name="dow7"><![CDATA[[DAY_OF_WEEK] == 7]]></Expression>
         </Expressions>
         <Compare expression="dow1">
-          <PartText name="date_day_1" x="296" y="208" width="92" height="34">
+          <PartText name="date_day_1" x="290" y="208" width="92" height="34">
             <Text align="CENTER">
               <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>DIM  %s<Parameter expression="[DAY]"/></Template>
@@ -107,7 +107,7 @@
           </PartText>
         </Compare>
         <Compare expression="dow2">
-          <PartText name="date_day_2" x="296" y="208" width="92" height="34">
+          <PartText name="date_day_2" x="290" y="208" width="92" height="34">
             <Text align="CENTER">
               <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>LUN  %s<Parameter expression="[DAY]"/></Template>
@@ -116,7 +116,7 @@
           </PartText>
         </Compare>
         <Compare expression="dow3">
-          <PartText name="date_day_3" x="296" y="208" width="92" height="34">
+          <PartText name="date_day_3" x="290" y="208" width="92" height="34">
             <Text align="CENTER">
               <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>MAR  %s<Parameter expression="[DAY]"/></Template>
@@ -125,7 +125,7 @@
           </PartText>
         </Compare>
         <Compare expression="dow4">
-          <PartText name="date_day_4" x="296" y="208" width="92" height="34">
+          <PartText name="date_day_4" x="290" y="208" width="92" height="34">
             <Text align="CENTER">
               <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>MER  %s<Parameter expression="[DAY]"/></Template>
@@ -134,7 +134,7 @@
           </PartText>
         </Compare>
         <Compare expression="dow5">
-          <PartText name="date_day_5" x="296" y="208" width="92" height="34">
+          <PartText name="date_day_5" x="290" y="208" width="92" height="34">
             <Text align="CENTER">
               <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>JEU  %s<Parameter expression="[DAY]"/></Template>
@@ -143,7 +143,7 @@
           </PartText>
         </Compare>
         <Compare expression="dow6">
-          <PartText name="date_day_6" x="296" y="208" width="92" height="34">
+          <PartText name="date_day_6" x="290" y="208" width="92" height="34">
             <Text align="CENTER">
               <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>VEN  %s<Parameter expression="[DAY]"/></Template>
@@ -152,7 +152,7 @@
           </PartText>
         </Compare>
         <Compare expression="dow7">
-          <PartText name="date_day_7" x="296" y="208" width="92" height="34">
+          <PartText name="date_day_7" x="290" y="208" width="92" height="34">
             <Text align="CENTER">
               <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFA8A6A0">
                 <Template>SAM  %s<Parameter expression="[DAY]"/></Template>
