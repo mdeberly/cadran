@@ -474,14 +474,10 @@
       <Variant mode="AMBIENT" target="alpha" value="150"/>
     </ComplicationSlot>
 
-    <!-- Aiguilles des heures et des minutes -->
+    <!-- Aiguilles des heures et des minutes, luminescentes -->
     <AnalogClock x="0" y="0" width="450" height="450">
-      <HourHand resource="hand_hour" x="215" y="107" width="20" height="136" pivotX="0.5" pivotY="0.8676"><Variant mode="AMBIENT" target="alpha" value="200"/></HourHand>
-      <MinuteHand resource="hand_minute" x="218" y="47" width="14" height="196" pivotX="0.5" pivotY="0.9082"><Variant mode="AMBIENT" target="alpha" value="200"/></MinuteHand>
-    </AnalogClock>
-    <AnalogClock x="0" y="0" width="450" height="450">
-      <HourHand resource="hand_hour_inlay" x="222" y="113" width="6" height="112" pivotX="0.5" pivotY="1.0000" tintColor="[CONFIGURATION.themeColor.0]"></HourHand>
-      <MinuteHand resource="hand_minute_inlay" x="223" y="53" width="4" height="172" pivotX="0.5" pivotY="1.0000" tintColor="[CONFIGURATION.themeColor.0]"></MinuteHand>
+      <HourHand resource="hand_hour" x="208" y="100" width="34" height="150" pivotX="0.5" pivotY="0.8333"><Variant mode="AMBIENT" target="alpha" value="210"/></HourHand>
+      <MinuteHand resource="hand_minute" x="211" y="40" width="28" height="210" pivotX="0.5" pivotY="0.8810"><Variant mode="AMBIENT" target="alpha" value="210"/></MinuteHand>
     </AnalogClock>
     <!-- Trotteuse (désactivable) -->
     <BooleanConfiguration id="showSeconds">

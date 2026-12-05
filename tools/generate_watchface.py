@@ -52,9 +52,24 @@ ACCENT_DIM = "[CONFIGURATION.themeColor.1]"
 # Géométrie des aiguilles : (fichier, largeur, longueur vers la pointe, longueur de queue)
 HOUR = ("hand_hour", 20, 118, 18)
 MINUTE = ("hand_minute", 14, 178, 18)
-HOUR_INLAY = ("hand_hour_inlay", 6, 112, -30)  # queue négative : commence après le centre
-MINUTE_INLAY = ("hand_minute_inlay", 4, 172, -30)
 SECOND = ("hand_second", 14, 196, 42)
+
+# Couleur « luminescente » (Super-LumiNova bleu), relevée sur la photo de référence (#00A0AA)
+# puis légèrement éclaircie pour l'écran : cœur un peu plus clair + halo diffus.
+LUME = (22, 206, 218, 255)        # matière luminescente
+LUME_GLOW = (0, 160, 172)         # couleur du halo
+GLOW_PAD = 7                      # marge autour des aiguilles pour le halo (px du canevas)
+
+
+def add_glow(img: Image.Image, radius: float, strength: float = 0.65) -> Image.Image:
+    """Ajoute un halo flou de couleur LUME_GLOW derrière les parties opaques de l'image."""
+    alpha = img.getchannel("A").filter(ImageFilter.GaussianBlur(radius))
+    alpha = alpha.point(lambda v: int(min(255, v * strength * 1.6)))
+    glow = Image.new("RGBA", img.size, LUME_GLOW + (0,))
+    glow.putalpha(alpha)
+    glow.alpha_composite(img)
+    return glow
+
 
 # Complications : (slotId, nom, centre x, centre y, fournisseur par défaut, type par défaut)
 COMP_SIZE = 80
@@ -74,13 +89,16 @@ def hand_image(width: int, tip: int, tail: int, kind: str) -> Image.Image:
     img = Image.new("RGBA", (width * scale, h * scale), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     W, H = width * scale, h * scale
-    if kind == "base":
-        # Aiguille blanche avec liseré sombre
-        d.rounded_rectangle((0, 0, W - 1, H - 1), radius=W // 2, fill=(20, 20, 20, 255))
+    if kind == "lume":
+        # Aiguille en métal sombre remplie de matière luminescente, avec halo
+        P = GLOW_PAD * scale
+        img = Image.new("RGBA", (W + 2 * P, H + 2 * P), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle((P, P, P + W - 1, P + H - 1), radius=W // 2, fill=(70, 74, 78, 255))
         b = int(1.5 * scale)
-        d.rounded_rectangle((b, b, W - 1 - b, H - 1 - b), radius=W // 2 - b, fill=(245, 245, 245, 255))
-    elif kind == "inlay":
-        d.rounded_rectangle((0, 0, W - 1, H - 1), radius=W // 2, fill=(255, 255, 255, 255))
+        d.rounded_rectangle((P + b, P + b, P + W - 1 - b, P + H - 1 - b), radius=W // 2 - b, fill=LUME)
+        img = add_glow(img, radius=3.5 * scale)
+        return img.resize((width + 2 * GLOW_PAD, h + 2 * GLOW_PAD), Image.LANCZOS)
     elif kind == "second":
         needle = 4 * scale
         x0 = (W - needle) // 2
@@ -92,35 +110,19 @@ def hand_image(width: int, tip: int, tail: int, kind: str) -> Image.Image:
     return img.resize((width, h), Image.LANCZOS)
 
 
-def hand_xml(tag: str, spec, tint: str | None = None, extra: str = "") -> str:
+def hand_xml(tag: str, spec, tint: str | None = None, extra: str = "", pad: int = 0) -> str:
+    """pad : marge transparente (halo) ajoutée autour de l'image de l'aiguille."""
     name, width, tip, tail = spec
-    tail_px = max(tail, 0)
-    height = tip + tail_px
+    width = width + 2 * pad
+    height = tip + max(tail, 0) + 2 * pad
     # Le point de pivot est le centre du cadran.
-    if tail >= 0:
-        pivot_from_top = tip
-        y = C - tip
-    else:  # inlay : l'image commence à |tail| px du centre, côté pointe
-        pivot_from_top = tip  # on garde la même convention : l'image va jusqu'au centre
-        y = C - tip
-    pivot_y = pivot_from_top / height
+    y = C - tip - pad
+    pivot_y = (tip + pad) / height
     t = f' tintColor="{tint}"' if tint else ""
     return (
         f'<{tag} resource="{name}" x="{C - width / 2:g}" y="{y:g}" width="{width}" height="{height}" '
         f'pivotX="0.5" pivotY="{pivot_y:.4f}"{t}>{extra}</{tag}>'
     )
-
-
-def inlay_image(width: int, tip: int, start: int) -> Image.Image:
-    """Image allant de la pointe jusqu'au centre, l'incrustation ne couvrant que [start, tip]."""
-    scale = 4
-    img = Image.new("RGBA", (width * scale, tip * scale), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    W = width * scale
-    top = 10 * scale
-    bottom = (tip - start) * scale
-    d.rounded_rectangle((0, top, W - 1, bottom), radius=W // 2, fill=(255, 255, 255, 255))
-    return img.resize((width, tip), Image.LANCZOS)
 
 
 # --------------------------------------------------------------------------
@@ -130,7 +132,7 @@ FONTS_DIR = os.path.join(ROOT, "tools", "fonts")
 NUMERAL_FONT = os.path.join(FONTS_DIR, "Quicksand-SemiBold.ttf")
 NUMERAL_SIZE = 46        # taille de police sur le canevas 450 px
 NUMERAL_RADIUS = 164     # distance du centre au centre de chaque chiffre
-NUMERAL_COLOR = (236, 236, 226, 255)  # blanc cassé « luminescent »
+NUMERAL_COLOR = LUME  # même matière luminescente que les aiguilles
 
 
 def numerals_image() -> Image.Image:
@@ -147,6 +149,7 @@ def numerals_image() -> Image.Image:
         x = cx * scale - (l + r) / 2
         y = cy * scale - (t + b) / 2
         d.text((x, y), txt, font=font, fill=NUMERAL_COLOR)
+    img = add_glow(img, radius=4 * scale)
     return img.resize((SIZE, SIZE), Image.LANCZOS)
 
 
@@ -391,16 +394,12 @@ def complication_xml(slot) -> str:
 
 
 def hands_xml() -> str:
-    ambient = '<Variant mode="AMBIENT" target="alpha" value="200"/>'
+    ambient = '<Variant mode="AMBIENT" target="alpha" value="210"/>'
     return f"""
-    <!-- Aiguilles des heures et des minutes -->
+    <!-- Aiguilles des heures et des minutes, luminescentes -->
     <AnalogClock x="0" y="0" width="{SIZE}" height="{SIZE}">
-      {hand_xml("HourHand", HOUR, extra=ambient)}
-      {hand_xml("MinuteHand", MINUTE, extra=ambient)}
-    </AnalogClock>
-    <AnalogClock x="0" y="0" width="{SIZE}" height="{SIZE}">
-      {hand_xml("HourHand", (HOUR_INLAY[0], HOUR_INLAY[1], HOUR_INLAY[2], 0), ACCENT)}
-      {hand_xml("MinuteHand", (MINUTE_INLAY[0], MINUTE_INLAY[1], MINUTE_INLAY[2], 0), ACCENT)}
+      {hand_xml("HourHand", HOUR, extra=ambient, pad=GLOW_PAD)}
+      {hand_xml("MinuteHand", MINUTE, extra=ambient, pad=GLOW_PAD)}
     </AnalogClock>
     <!-- Trotteuse (désactivable) -->
     <BooleanConfiguration id="showSeconds">
@@ -550,12 +549,8 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
     # aiguilles à 10:08:32
     def draw_hand(spec, deg, kind, color=None):
         name, width, tip, tail = spec
-        if kind == "inlay":
-            im = inlay_image(width, tip, -tail)
-            pivot = tip
-        else:
-            im = hand_image(width, tip, tail, kind)
-            pivot = tip
+        im = hand_image(width, tip, tail, kind)
+        pivot = tip + (GLOW_PAD if kind == "lume" else 0)
         im = im.resize((im.width * S, im.height * S), Image.LANCZOS)
         if color is not None:
             solid = Image.new("RGBA", im.size, color)
@@ -570,10 +565,8 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
     mdeg = (m + s / 60) * 6
     sdeg = s * 6
     for layer in (
-        draw_hand(HOUR, hdeg, "base"),
-        draw_hand(MINUTE, mdeg, "base"),
-        draw_hand(HOUR_INLAY, hdeg, "inlay", accent),
-        draw_hand(MINUTE_INLAY, mdeg, "inlay", accent),
+        draw_hand(HOUR, hdeg, "lume"),
+        draw_hand(MINUTE, mdeg, "lume"),
         draw_hand(SECOND, sdeg, "second", accent),
     ):
         img.alpha_composite(layer)
@@ -599,11 +592,9 @@ def main():
     for p in (drawable, raw, mobile_drawable):
         os.makedirs(p, exist_ok=True)
 
-    hand_image(*HOUR[1:], "base").save(os.path.join(drawable, HOUR[0] + ".png"))
-    hand_image(*MINUTE[1:], "base").save(os.path.join(drawable, MINUTE[0] + ".png"))
+    hand_image(*HOUR[1:], "lume").save(os.path.join(drawable, HOUR[0] + ".png"))
+    hand_image(*MINUTE[1:], "lume").save(os.path.join(drawable, MINUTE[0] + ".png"))
     hand_image(*SECOND[1:], "second").save(os.path.join(drawable, SECOND[0] + ".png"))
-    inlay_image(HOUR_INLAY[1], HOUR_INLAY[2], -HOUR_INLAY[3]).save(os.path.join(drawable, HOUR_INLAY[0] + ".png"))
-    inlay_image(MINUTE_INLAY[1], MINUTE_INLAY[2], -MINUTE_INLAY[3]).save(os.path.join(drawable, MINUTE_INLAY[0] + ".png"))
 
     numerals_image().save(os.path.join(drawable, "numerals.png"))
     TAPISSERIE.save(os.path.join(drawable, "tapisserie.png"))
