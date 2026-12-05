@@ -10,8 +10,9 @@ android {
 
     defaultConfig {
         applicationId = "com.cadran.watchface"
-        // Wear OS 4 (API 33) minimum : Galaxy Watch6 et plus récentes.
-        minSdk = 33
+        // Watch Face Format v2 (données météo) : Wear OS 5 (API 34) minimum,
+        // Galaxy Watch6 à jour (One UI 6 Watch ou plus récent).
+        minSdk = 34
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"

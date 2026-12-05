@@ -484,33 +484,39 @@ DISC_TEXT_RGB = (176, 173, 165)  # blanc « assombri par l'obscurité »
 DAY_SIZE, DATE_SIZE = 21, 23  # impression blanc cassé, tamisée par l'ombre du cadran
 
 
-def _window_canvas():
+# Un guichet = (x, y, largeur, hauteur, [(x_ouverture, largeur_ouverture), ...])
+DATE_WIN = (WIN_X, WIN_Y, WIN_W, WIN_H, [(DAY_AP_X, DAY_AP_W), (DATE_AP_X, DATE_AP_W)])
+
+
+def _window_canvas(win=DATE_WIN):
     """Origine et taille (px canevas) de l'image du guichet, marge comprise."""
-    x0 = WIN_X - WIN_FRAME - WIN_MARGIN
-    y0 = WIN_Y - WIN_FRAME - WIN_MARGIN
-    return x0, y0, WIN_W + 2 * (WIN_FRAME + WIN_MARGIN), WIN_H + 2 * (WIN_FRAME + WIN_MARGIN)
+    wx, wy, ww, wh, _ = win
+    x0 = wx - WIN_FRAME - WIN_MARGIN
+    y0 = wy - WIN_FRAME - WIN_MARGIN
+    return x0, y0, ww + 2 * (WIN_FRAME + WIN_MARGIN), wh + 2 * (WIN_FRAME + WIN_MARGIN)
 
 
-def _window_masks(scale):
-    x0, y0, w, h = _window_canvas()
+def _window_masks(scale, win=DATE_WIN):
+    wx, wy, ww, wh, apertures = win
+    x0, y0, w, h = _window_canvas(win)
     S = scale
     frame = Image.new("L", (w * S, h * S), 0)
-    fx = (WIN_X - WIN_FRAME - x0) * S
-    fy = (WIN_Y - WIN_FRAME - y0) * S
+    fx = (wx - WIN_FRAME - x0) * S
+    fy = (wy - WIN_FRAME - y0) * S
     ImageDraw.Draw(frame).rounded_rectangle(
-        (fx, fy, fx + (WIN_W + 2 * WIN_FRAME) * S, fy + (WIN_H + 2 * WIN_FRAME) * S), radius=5 * S, fill=255)
+        (fx, fy, fx + (ww + 2 * WIN_FRAME) * S, fy + (wh + 2 * WIN_FRAME) * S), radius=5 * S, fill=255)
     aps = Image.new("L", frame.size, 0)
     ad = ImageDraw.Draw(aps)
-    for ax, aw in ((DAY_AP_X, DAY_AP_W), (DATE_AP_X, DATE_AP_W)):
-        ad.rounded_rectangle(((ax - x0) * S, (WIN_Y - y0) * S, (ax - x0 + aw) * S, (WIN_Y - y0 + WIN_H) * S),
+    for ax, aw in apertures:
+        ad.rounded_rectangle(((ax - x0) * S, (wy - y0) * S, (ax - x0 + aw) * S, (wy - y0 + wh) * S),
                              radius=2.5 * S, fill=255)
     return frame, aps
 
 
-def date_window_base_image() -> Image.Image:
+def date_window_base_image(win=DATE_WIN) -> Image.Image:
     """Cadre d'acier sombre à deux ouvertures, biseauté, posé en relief, disque noir dessous."""
     S = 4
-    frame, aps = _window_masks(S)
+    frame, aps = _window_masks(S, win)
     W, H = frame.size
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     # ombre portée du cadre sur le cadran
@@ -548,10 +554,10 @@ def date_window_base_image() -> Image.Image:
     return img.resize((W // S, H // S), Image.LANCZOS)
 
 
-def date_window_glass_image() -> Image.Image:
+def date_window_glass_image(win=DATE_WIN) -> Image.Image:
     """Par-dessus l'impression : ombre du cadran sur le disque (profondeur) et reflet du verre."""
     S = 4
-    frame, aps = _window_masks(S)
+    frame, aps = _window_masks(S, win)
     W, H = frame.size
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     # ombre intérieure : le disque est en retrait sous le cadran (forte en haut, légère sur les côtés)
@@ -633,6 +639,264 @@ def date_window_xml() -> str:
     </Group>"""
 
 
+# --------------------------------------------------------------------------
+# Guichet météo à 9 heures (symétrique du guichet de date) : icône | température
+# Données WFF version 2 : [WEATHER.CONDITION], [WEATHER.IS_DAY], [WEATHER.TEMPERATURE]
+# --------------------------------------------------------------------------
+WX_ICON_W, WX_TEMP_W = 34, 46          # ouverture icône (carrée) | ouverture température
+WX_W = WX_ICON_W + WIN_DIVIDER + WX_TEMP_W
+WX_X = int(SIZE - WIN_CX - WX_W / 2)  # centré en miroir du guichet de date
+WX_Y = WIN_Y
+WX_ICON_X, WX_TEMP_X = WX_X, WX_X + WX_ICON_W + WIN_DIVIDER
+WEATHER_WIN = (WX_X, WX_Y, WX_W, WIN_H, [(WX_ICON_X, WX_ICON_W), (WX_TEMP_X, WX_TEMP_W)])
+TEMP_SIZE = 21
+TEMP_CHARS = {"minus": "-", "deg": "°", "dash": "–"} | {f"d{i}": str(i) for i in range(10)}
+
+# Code WFF -> (nom d'icône de jour, nom d'icône de nuit)
+WX_CONDITIONS = {
+    0: ("unknown", "unknown"), 1: ("sun", "moon"), 2: ("cloud", "cloud"), 3: ("fog", "fog"),
+    4: ("heavy_rain", "heavy_rain"), 5: ("heavy_snow", "heavy_snow"), 6: ("rain", "rain"),
+    7: ("snow", "snow"), 8: ("sun", "moon"), 9: ("storm", "storm"), 10: ("sleet", "sleet"),
+    11: ("light_snow", "light_snow"), 12: ("light_rain", "light_rain"), 13: ("mist", "mist"),
+    14: ("partly", "partly_night"), 15: ("wind", "wind"),
+}
+
+
+def weather_icon_image(kind: str) -> Image.Image:
+    """Pictogramme météo blanc tamisé sur transparent, imprimé comme sur un disque."""
+    S = 8
+    W = WX_ICON_W * S
+    H = WIN_H * S
+    img = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(img)
+    cx, cy = W / 2, H / 2
+    u = S  # 1 px du canevas
+    lw = int(2.0 * u)
+
+    def sun(x, y, r, rays=True):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+        if rays:
+            for k in range(8):
+                a = math.radians(k * 45)
+                r0, r1 = r + 2.5 * u, r + 5.5 * u
+                d.line((x + r0 * math.cos(a), y + r0 * math.sin(a), x + r1 * math.cos(a), y + r1 * math.sin(a)),
+                       fill=255, width=lw)
+
+    def moon(x, y, r):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+        o = r * 0.55
+        d.ellipse((x - r + o, y - r - o * 0.35, x + r + o, y + r - o * 0.35), fill=0)
+
+    def cloud(x, y, w, fill=255):
+        # x, y : centre de la base du nuage ; w : largeur
+        h = w * 0.36
+        d.rounded_rectangle((x - w / 2, y - h, x + w / 2, y), radius=h / 2, fill=fill)
+        d.ellipse((x - w * 0.30, y - h * 1.75, x + w * 0.10, y - h * 0.15), fill=fill)
+        d.ellipse((x - w * 0.02, y - h * 2.25, x + w * 0.36, y - h * 0.35), fill=fill)
+
+    def drops(n, x0, y0, length, spacing):
+        for i in range(n):
+            x = x0 + i * spacing
+            d.line((x, y0, x - 2 * u, y0 + length), fill=255, width=lw)
+
+    def flakes(n, x0, y0, spacing, r=1.6):
+        for i in range(n):
+            x = x0 + i * spacing
+            d.ellipse((x - r * u, y0 - r * u, x + r * u, y0 + r * u), fill=255)
+
+    if kind == "sun":
+        sun(cx, cy, 5.5 * u)
+    elif kind == "moon":
+        moon(cx, cy, 8 * u)
+    elif kind in ("cloud",):
+        cloud(cx, cy + 6 * u, 22 * u)
+    elif kind in ("partly", "partly_night"):
+        if kind == "partly":
+            sun(cx + 4 * u, cy - 4 * u, 4.2 * u)
+        else:
+            moon(cx + 4 * u, cy - 4 * u, 6 * u)
+        # nuage détouré par un liseré noir pour passer devant
+        cloud(cx - 2 * u, cy + 8 * u, 21 * u + 3 * u, fill=0)
+        cloud(cx - 2 * u, cy + 7 * u, 20 * u)
+    elif kind in ("rain", "light_rain", "heavy_rain", "storm", "sleet"):
+        cloud(cx, cy + 1 * u, 22 * u)
+        if kind == "light_rain":
+            drops(2, cx - 3 * u, cy + 4 * u, 5 * u, 7 * u)
+        elif kind == "heavy_rain":
+            drops(4, cx - 8 * u, cy + 4 * u, 8 * u, 5.5 * u)
+        elif kind == "rain":
+            drops(3, cx - 6 * u, cy + 4 * u, 7 * u, 6 * u)
+        elif kind == "sleet":
+            drops(2, cx - 5 * u, cy + 4 * u, 6 * u, 10 * u)
+            flakes(1, cx, cy + 9 * u, 0)
+        else:  # orage
+            d.polygon([(cx + 1 * u, cy + 3 * u), (cx - 4 * u, cy + 10 * u), (cx - 0.5 * u, cy + 10 * u),
+                       (cx - 3 * u, cy + 16 * u), (cx + 4.5 * u, cy + 7.5 * u), (cx + 1 * u, cy + 7.5 * u),
+                       (cx + 3.5 * u, cy + 3 * u)], fill=255)
+    elif kind in ("snow", "light_snow", "heavy_snow"):
+        cloud(cx, cy + 1 * u, 22 * u)
+        if kind == "light_snow":
+            flakes(2, cx - 4 * u, cy + 7 * u, 8 * u)
+        elif kind == "heavy_snow":
+            flakes(4, cx - 8.5 * u, cy + 6 * u, 5.7 * u)
+            flakes(3, cx - 6 * u, cy + 11 * u, 5.7 * u)
+        else:
+            flakes(3, cx - 6 * u, cy + 7 * u, 6 * u)
+            flakes(2, cx - 3 * u, cy + 11.5 * u, 6 * u)
+    elif kind in ("fog", "mist"):
+        rows = 4 if kind == "fog" else 3
+        for i in range(rows):
+            y = cy - 6 * u + i * 4.5 * u
+            off = (i % 2) * 3 * u
+            d.line((cx - 10 * u + off, y, cx + 10 * u - (3 * u - off), y), fill=255, width=lw)
+    elif kind == "wind":
+        for i, (y, l) in enumerate(((cy - 5 * u, 16), (cy, 20), (cy + 5 * u, 13))):
+            x0 = cx - 10 * u
+            d.line((x0, y, x0 + l * u, y), fill=255, width=lw)
+            d.arc((x0 + l * u - 3 * u, y - 6 * u, x0 + l * u + 3 * u, y), -90, 120, fill=255, width=lw)
+    else:  # inconnu : petit tiret
+        d.line((cx - 5 * u, cy, cx + 5 * u, cy), fill=255, width=lw)
+
+    alpha = img.filter(ImageFilter.GaussianBlur(0.25 * S)).resize((WX_ICON_W, WIN_H), Image.LANCZOS)
+    out = Image.new("RGBA", alpha.size, DISC_TEXT_RGB + (0,))
+    out.putalpha(alpha)
+    return out
+
+
+def _temp_metrics():
+    font = ImageFont.truetype(os.path.join(FONTS_DIR, DISC_FONT), TEMP_SIZE)
+    dw = max(font.getlength(str(i)) for i in range(10))
+    return {"digit": math.ceil(dw), "minus": math.ceil(font.getlength("-")) + 1,
+            "deg": math.ceil(font.getlength("°")) + 1, "dash": math.ceil(font.getlength("–")) + 2}
+
+
+def temp_char_image(key: str) -> Image.Image:
+    m = _temp_metrics()
+    width = m["digit"] if key.startswith("d") and key != "dash" and key != "deg" else m[key]
+    return disc_print_image(TEMP_CHARS[key], width, TEMP_SIZE)
+
+
+def weather_xml() -> str:
+    x0, y0, w, h = _window_canvas(WEATHER_WIN)
+    T = "[WEATHER.TEMPERATURE]"
+    m = _temp_metrics()
+    # -- icône
+    icon_ex, icon_cmp = [], []
+    for code, (day, night) in WX_CONDITIONS.items():
+        for name, icon, cond in ((f"wn{code}", night, f"[WEATHER.CONDITION] == {code} &amp;&amp; ![WEATHER.IS_DAY]"),
+                                 (f"wd{code}", day, f"[WEATHER.CONDITION] == {code}")):
+            if name.startswith("wn") and day == night:
+                continue
+            icon_ex.append(f'          <Expression name="{name}"><![CDATA[{cond.replace("&amp;", "&")}]]></Expression>')
+            icon_cmp.append(f"""        <Compare expression="{name}">
+          <Group name="wx_{name}" x="0" y="0" width="{SIZE}" height="{SIZE}">
+            <PartImage name="wx_icon_{name}" x="{WX_ICON_X}" y="{WX_Y}" width="{WX_ICON_W}" height="{WIN_H}">
+              <Image resource="wx_{icon}"/>
+            </PartImage>
+          </Group>
+        </Compare>""")
+    icon_default = f"""        <Default>
+          <Group name="wx_none" x="0" y="0" width="{SIZE}" height="{SIZE}">
+            <PartImage name="wx_icon_none" x="{WX_ICON_X}" y="{WX_Y}" width="{WX_ICON_W}" height="{WIN_H}">
+              <Image resource="wx_unknown"/>
+            </PartImage>
+          </Group>
+        </Default>"""
+
+    # -- température : mise en page selon le signe et le nombre de chiffres
+    def char(key, x, name):
+        width = m["digit"] if key.startswith("d") and key not in ("deg", "dash") else m[key]
+        return (f'<PartImage name="{name}" x="{x}" y="{WX_Y}" width="{width}" height="{WIN_H}">'
+                f'<Image resource="temp_{key}"/></PartImage>')
+
+    def digit(expr, x, name):
+        exprs = "\n".join(
+            f'              <Expression name="{name}_{i}"><![CDATA[{expr} == {i}]]></Expression>' for i in range(10))
+        cmps = "\n".join(
+            f"""            <Compare expression="{name}_{i}"><Group name="{name}_g{i}" x="0" y="0" width="{SIZE}" height="{SIZE}">
+              {char(f"d{i}", x, f"{name}_i{i}")}
+            </Group></Compare>""" for i in range(10))
+        return f"""          <Condition>
+            <Expressions>
+{exprs}
+            </Expressions>
+{cmps}
+          </Condition>"""
+
+    units = f"(abs({T}) % 10)"
+    tens = f"(floor(abs({T}) / 10) % 10)"
+    hundreds = f"(floor(abs({T}) / 100) % 10)"
+    layouts = [
+        ("t_m2", f"{T} &lt;= -10", ["minus", tens, units]),
+        ("t_m1", f"{T} &lt; 0", ["minus", units]),
+        ("t_p3", f"{T} &gt;= 100", [hundreds, tens, units]),
+        ("t_p2", f"{T} &gt;= 10", [tens, units]),
+        ("t_p1", f"{T} &gt;= 0", [units]),
+    ]
+    lay_ex, lay_cmp = [], []
+    for name, cond, parts in layouts:
+        widths = [m["minus"] if p == "minus" else m["digit"] for p in parts] + [m["deg"]]
+        x = int(round(WX_TEMP_X + (WX_TEMP_W - sum(widths)) / 2))
+        body = []
+        for i, (part, wdt) in enumerate(zip(parts, widths)):
+            if part == "minus":
+                body.append("          " + char("minus", x, f"{name}_minus"))
+            else:
+                body.append(digit(part, x, f"{name}_p{i}"))
+            x += wdt
+        body.append("          " + char("deg", x, f"{name}_deg"))
+        raw = cond.replace("&lt;", "<").replace("&gt;", ">")
+        lay_ex.append(f'          <Expression name="{name}"><![CDATA[[WEATHER.IS_AVAILABLE] && {raw}]]></Expression>')
+        lay_cmp.append(f"""        <Compare expression="{name}">
+          <Group name="{name}_g" x="0" y="0" width="{SIZE}" height="{SIZE}">
+{chr(10).join(body)}
+          </Group>
+        </Compare>""")
+    dash_x = int(round(WX_TEMP_X + (WX_TEMP_W - 2 * m["dash"]) / 2))
+    temp_default = f"""        <Default>
+          <Group name="t_na" x="0" y="0" width="{SIZE}" height="{SIZE}">
+            {char("dash", dash_x, "t_na_1")}
+            {char("dash", dash_x + m["dash"], "t_na_2")}
+          </Group>
+        </Default>"""
+    nl = "\n"
+    return f"""
+    <!-- Guichet météo à 9 heures : icône | température (données météo de la montre) -->
+    <Group name="weather_window" x="0" y="0" width="{SIZE}" height="{SIZE}">
+      <PartImage name="weather_window_base" x="{x0}" y="{y0}" width="{w}" height="{h}">
+        <Image resource="weather_window"/>
+      </PartImage>
+      <Condition>
+        <Expressions>
+          <Expression name="wx_ok"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
+        </Expressions>
+        <Compare expression="wx_ok">
+          <Group name="wx_icons" x="0" y="0" width="{SIZE}" height="{SIZE}">
+            <Condition>
+              <Expressions>
+{nl.join(icon_ex)}
+              </Expressions>
+{nl.join(icon_cmp)}
+{icon_default}
+            </Condition>
+          </Group>
+        </Compare>
+{icon_default.replace("wx_none", "wx_off").replace("wx_icon_none", "wx_icon_off")}
+      </Condition>
+      <Condition>
+        <Expressions>
+{nl.join(lay_ex)}
+        </Expressions>
+{nl.join(lay_cmp)}
+{temp_default}
+      </Condition>
+      <PartImage name="weather_window_glass" x="{x0}" y="{y0}" width="{w}" height="{h}">
+        <Image resource="weather_glass"/>
+      </PartImage>
+      <Variant mode="AMBIENT" target="alpha" value="190"/>
+    </Group>"""
+
+
 def hands_xml() -> str:
     ambient = '<Variant mode="AMBIENT" target="alpha" value="210"/>'
     return f"""
@@ -679,6 +943,7 @@ def watchface_xml() -> str:
 {dial_text_xml()}
 {numerals_xml()}
 {date_window_xml()}
+{weather_xml()}
 {hands_xml()}
   </Scene>
 </WatchFace>
@@ -726,6 +991,19 @@ def render_preview(bg=BACKGROUNDS[0], out_size=450) -> Image.Image:
     win.alpha_composite(disc_print_image("SAM", DAY_AP_W, DAY_SIZE), (DAY_AP_X - x0, WIN_Y - y0))
     win.alpha_composite(disc_print_image("5", DATE_AP_W, DATE_SIZE), (DATE_AP_X - x0, WIN_Y - y0))
     win.alpha_composite(WINDOW_GLASS)
+    img.alpha_composite(win.resize((w * S, h * S), Image.LANCZOS), (x0 * S, y0 * S))
+    # guichet météo (partiellement nuageux, 12°)
+    x0, y0, w, h = _window_canvas(WEATHER_WIN)
+    win = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    win.alpha_composite(date_window_base_image(WEATHER_WIN))
+    win.alpha_composite(weather_icon_image("partly"), (WX_ICON_X - x0, WX_Y - y0))
+    m = _temp_metrics()
+    widths = [m["digit"], m["digit"], m["deg"]]
+    tx = int(round(WX_TEMP_X + (WX_TEMP_W - sum(widths)) / 2))
+    for key, wdt in zip(("d1", "d2", "deg"), widths):
+        win.alpha_composite(temp_char_image(key), (tx - x0, WX_Y - y0))
+        tx += wdt
+    win.alpha_composite(date_window_glass_image(WEATHER_WIN))
     img.alpha_composite(win.resize((w * S, h * S), Image.LANCZOS), (x0 * S, y0 * S))
 
     # aiguilles à 10:08:32
@@ -786,6 +1064,12 @@ def main():
     DIAL_TEXT.save(os.path.join(drawable, "dial_text.png"))
     WINDOW_BASE.save(os.path.join(drawable, "date_window.png"))
     WINDOW_GLASS.save(os.path.join(drawable, "date_glass.png"))
+    date_window_base_image(WEATHER_WIN).save(os.path.join(drawable, "weather_window.png"))
+    date_window_glass_image(WEATHER_WIN).save(os.path.join(drawable, "weather_glass.png"))
+    for icon in sorted({i for pair in WX_CONDITIONS.values() for i in pair}):
+        weather_icon_image(icon).save(os.path.join(drawable, f"wx_{icon}.png"))
+    for key in TEMP_CHARS:
+        temp_char_image(key).save(os.path.join(drawable, f"temp_{key}.png"))
     for i, day in enumerate(DAYS_FR, start=1):
         disc_print_image(day, DAY_AP_W, DAY_SIZE).save(os.path.join(drawable, f"disc_day_{i}.png"))
     for n in range(1, 32):

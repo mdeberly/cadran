@@ -396,6 +396,634 @@
       <Variant mode="AMBIENT" target="alpha" value="190"/>
     </Group>
 
+    <!-- Guichet météo à 9 heures : icône | température (données météo de la montre) -->
+    <Group name="weather_window" x="0" y="0" width="450" height="450">
+      <PartImage name="weather_window_base" x="62" y="198" width="104" height="54">
+        <Image resource="weather_window"/>
+      </PartImage>
+      <Condition>
+        <Expressions>
+          <Expression name="wx_ok"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
+        </Expressions>
+        <Compare expression="wx_ok">
+          <Group name="wx_icons" x="0" y="0" width="450" height="450">
+            <Condition>
+              <Expressions>
+          <Expression name="wd0"><![CDATA[[WEATHER.CONDITION] == 0]]></Expression>
+          <Expression name="wn1"><![CDATA[[WEATHER.CONDITION] == 1 && ![WEATHER.IS_DAY]]]></Expression>
+          <Expression name="wd1"><![CDATA[[WEATHER.CONDITION] == 1]]></Expression>
+          <Expression name="wd2"><![CDATA[[WEATHER.CONDITION] == 2]]></Expression>
+          <Expression name="wd3"><![CDATA[[WEATHER.CONDITION] == 3]]></Expression>
+          <Expression name="wd4"><![CDATA[[WEATHER.CONDITION] == 4]]></Expression>
+          <Expression name="wd5"><![CDATA[[WEATHER.CONDITION] == 5]]></Expression>
+          <Expression name="wd6"><![CDATA[[WEATHER.CONDITION] == 6]]></Expression>
+          <Expression name="wd7"><![CDATA[[WEATHER.CONDITION] == 7]]></Expression>
+          <Expression name="wn8"><![CDATA[[WEATHER.CONDITION] == 8 && ![WEATHER.IS_DAY]]]></Expression>
+          <Expression name="wd8"><![CDATA[[WEATHER.CONDITION] == 8]]></Expression>
+          <Expression name="wd9"><![CDATA[[WEATHER.CONDITION] == 9]]></Expression>
+          <Expression name="wd10"><![CDATA[[WEATHER.CONDITION] == 10]]></Expression>
+          <Expression name="wd11"><![CDATA[[WEATHER.CONDITION] == 11]]></Expression>
+          <Expression name="wd12"><![CDATA[[WEATHER.CONDITION] == 12]]></Expression>
+          <Expression name="wd13"><![CDATA[[WEATHER.CONDITION] == 13]]></Expression>
+          <Expression name="wn14"><![CDATA[[WEATHER.CONDITION] == 14 && ![WEATHER.IS_DAY]]]></Expression>
+          <Expression name="wd14"><![CDATA[[WEATHER.CONDITION] == 14]]></Expression>
+          <Expression name="wd15"><![CDATA[[WEATHER.CONDITION] == 15]]></Expression>
+              </Expressions>
+        <Compare expression="wd0">
+          <Group name="wx_wd0" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd0" x="72" y="208" width="34" height="34">
+              <Image resource="wx_unknown"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wn1">
+          <Group name="wx_wn1" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wn1" x="72" y="208" width="34" height="34">
+              <Image resource="wx_moon"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd1">
+          <Group name="wx_wd1" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd1" x="72" y="208" width="34" height="34">
+              <Image resource="wx_sun"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd2">
+          <Group name="wx_wd2" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd2" x="72" y="208" width="34" height="34">
+              <Image resource="wx_cloud"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd3">
+          <Group name="wx_wd3" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd3" x="72" y="208" width="34" height="34">
+              <Image resource="wx_fog"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd4">
+          <Group name="wx_wd4" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd4" x="72" y="208" width="34" height="34">
+              <Image resource="wx_heavy_rain"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd5">
+          <Group name="wx_wd5" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd5" x="72" y="208" width="34" height="34">
+              <Image resource="wx_heavy_snow"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd6">
+          <Group name="wx_wd6" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd6" x="72" y="208" width="34" height="34">
+              <Image resource="wx_rain"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd7">
+          <Group name="wx_wd7" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd7" x="72" y="208" width="34" height="34">
+              <Image resource="wx_snow"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wn8">
+          <Group name="wx_wn8" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wn8" x="72" y="208" width="34" height="34">
+              <Image resource="wx_moon"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd8">
+          <Group name="wx_wd8" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd8" x="72" y="208" width="34" height="34">
+              <Image resource="wx_sun"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd9">
+          <Group name="wx_wd9" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd9" x="72" y="208" width="34" height="34">
+              <Image resource="wx_storm"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd10">
+          <Group name="wx_wd10" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd10" x="72" y="208" width="34" height="34">
+              <Image resource="wx_sleet"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd11">
+          <Group name="wx_wd11" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd11" x="72" y="208" width="34" height="34">
+              <Image resource="wx_light_snow"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd12">
+          <Group name="wx_wd12" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd12" x="72" y="208" width="34" height="34">
+              <Image resource="wx_light_rain"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd13">
+          <Group name="wx_wd13" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd13" x="72" y="208" width="34" height="34">
+              <Image resource="wx_mist"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wn14">
+          <Group name="wx_wn14" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wn14" x="72" y="208" width="34" height="34">
+              <Image resource="wx_partly_night"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd14">
+          <Group name="wx_wd14" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd14" x="72" y="208" width="34" height="34">
+              <Image resource="wx_partly"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="wd15">
+          <Group name="wx_wd15" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_wd15" x="72" y="208" width="34" height="34">
+              <Image resource="wx_wind"/>
+            </PartImage>
+          </Group>
+        </Compare>
+        <Default>
+          <Group name="wx_none" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_none" x="72" y="208" width="34" height="34">
+              <Image resource="wx_unknown"/>
+            </PartImage>
+          </Group>
+        </Default>
+            </Condition>
+          </Group>
+        </Compare>
+        <Default>
+          <Group name="wx_off" x="0" y="0" width="450" height="450">
+            <PartImage name="wx_icon_off" x="72" y="208" width="34" height="34">
+              <Image resource="wx_unknown"/>
+            </PartImage>
+          </Group>
+        </Default>
+      </Condition>
+      <Condition>
+        <Expressions>
+          <Expression name="t_m2"><![CDATA[[WEATHER.IS_AVAILABLE] && [WEATHER.TEMPERATURE] <= -10]]></Expression>
+          <Expression name="t_m1"><![CDATA[[WEATHER.IS_AVAILABLE] && [WEATHER.TEMPERATURE] < 0]]></Expression>
+          <Expression name="t_p3"><![CDATA[[WEATHER.IS_AVAILABLE] && [WEATHER.TEMPERATURE] >= 100]]></Expression>
+          <Expression name="t_p2"><![CDATA[[WEATHER.IS_AVAILABLE] && [WEATHER.TEMPERATURE] >= 10]]></Expression>
+          <Expression name="t_p1"><![CDATA[[WEATHER.IS_AVAILABLE] && [WEATHER.TEMPERATURE] >= 0]]></Expression>
+        </Expressions>
+        <Compare expression="t_m2">
+          <Group name="t_m2_g" x="0" y="0" width="450" height="450">
+          <PartImage name="t_m2_minus" x="108" y="208" width="10" height="34"><Image resource="temp_minus"/></PartImage>
+          <Condition>
+            <Expressions>
+              <Expression name="t_m2_p1_0"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 0]]></Expression>
+              <Expression name="t_m2_p1_1"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 1]]></Expression>
+              <Expression name="t_m2_p1_2"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 2]]></Expression>
+              <Expression name="t_m2_p1_3"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 3]]></Expression>
+              <Expression name="t_m2_p1_4"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 4]]></Expression>
+              <Expression name="t_m2_p1_5"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 5]]></Expression>
+              <Expression name="t_m2_p1_6"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 6]]></Expression>
+              <Expression name="t_m2_p1_7"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 7]]></Expression>
+              <Expression name="t_m2_p1_8"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 8]]></Expression>
+              <Expression name="t_m2_p1_9"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 9]]></Expression>
+            </Expressions>
+            <Compare expression="t_m2_p1_0"><Group name="t_m2_p1_g0" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p1_i0" x="118" y="208" width="16" height="34"><Image resource="temp_d0"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p1_1"><Group name="t_m2_p1_g1" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p1_i1" x="118" y="208" width="16" height="34"><Image resource="temp_d1"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p1_2"><Group name="t_m2_p1_g2" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p1_i2" x="118" y="208" width="16" height="34"><Image resource="temp_d2"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p1_3"><Group name="t_m2_p1_g3" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p1_i3" x="118" y="208" width="16" height="34"><Image resource="temp_d3"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p1_4"><Group name="t_m2_p1_g4" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p1_i4" x="118" y="208" width="16" height="34"><Image resource="temp_d4"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p1_5"><Group name="t_m2_p1_g5" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p1_i5" x="118" y="208" width="16" height="34"><Image resource="temp_d5"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p1_6"><Group name="t_m2_p1_g6" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p1_i6" x="118" y="208" width="16" height="34"><Image resource="temp_d6"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p1_7"><Group name="t_m2_p1_g7" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p1_i7" x="118" y="208" width="16" height="34"><Image resource="temp_d7"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p1_8"><Group name="t_m2_p1_g8" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p1_i8" x="118" y="208" width="16" height="34"><Image resource="temp_d8"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p1_9"><Group name="t_m2_p1_g9" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p1_i9" x="118" y="208" width="16" height="34"><Image resource="temp_d9"/></PartImage>
+            </Group></Compare>
+          </Condition>
+          <Condition>
+            <Expressions>
+              <Expression name="t_m2_p2_0"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 0]]></Expression>
+              <Expression name="t_m2_p2_1"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 1]]></Expression>
+              <Expression name="t_m2_p2_2"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 2]]></Expression>
+              <Expression name="t_m2_p2_3"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 3]]></Expression>
+              <Expression name="t_m2_p2_4"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 4]]></Expression>
+              <Expression name="t_m2_p2_5"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 5]]></Expression>
+              <Expression name="t_m2_p2_6"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 6]]></Expression>
+              <Expression name="t_m2_p2_7"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 7]]></Expression>
+              <Expression name="t_m2_p2_8"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 8]]></Expression>
+              <Expression name="t_m2_p2_9"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 9]]></Expression>
+            </Expressions>
+            <Compare expression="t_m2_p2_0"><Group name="t_m2_p2_g0" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p2_i0" x="134" y="208" width="16" height="34"><Image resource="temp_d0"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p2_1"><Group name="t_m2_p2_g1" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p2_i1" x="134" y="208" width="16" height="34"><Image resource="temp_d1"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p2_2"><Group name="t_m2_p2_g2" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p2_i2" x="134" y="208" width="16" height="34"><Image resource="temp_d2"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p2_3"><Group name="t_m2_p2_g3" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p2_i3" x="134" y="208" width="16" height="34"><Image resource="temp_d3"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p2_4"><Group name="t_m2_p2_g4" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p2_i4" x="134" y="208" width="16" height="34"><Image resource="temp_d4"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p2_5"><Group name="t_m2_p2_g5" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p2_i5" x="134" y="208" width="16" height="34"><Image resource="temp_d5"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p2_6"><Group name="t_m2_p2_g6" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p2_i6" x="134" y="208" width="16" height="34"><Image resource="temp_d6"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p2_7"><Group name="t_m2_p2_g7" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p2_i7" x="134" y="208" width="16" height="34"><Image resource="temp_d7"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p2_8"><Group name="t_m2_p2_g8" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p2_i8" x="134" y="208" width="16" height="34"><Image resource="temp_d8"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m2_p2_9"><Group name="t_m2_p2_g9" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m2_p2_i9" x="134" y="208" width="16" height="34"><Image resource="temp_d9"/></PartImage>
+            </Group></Compare>
+          </Condition>
+          <PartImage name="t_m2_deg" x="150" y="208" width="9" height="34"><Image resource="temp_deg"/></PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="t_m1">
+          <Group name="t_m1_g" x="0" y="0" width="450" height="450">
+          <PartImage name="t_m1_minus" x="116" y="208" width="10" height="34"><Image resource="temp_minus"/></PartImage>
+          <Condition>
+            <Expressions>
+              <Expression name="t_m1_p1_0"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 0]]></Expression>
+              <Expression name="t_m1_p1_1"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 1]]></Expression>
+              <Expression name="t_m1_p1_2"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 2]]></Expression>
+              <Expression name="t_m1_p1_3"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 3]]></Expression>
+              <Expression name="t_m1_p1_4"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 4]]></Expression>
+              <Expression name="t_m1_p1_5"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 5]]></Expression>
+              <Expression name="t_m1_p1_6"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 6]]></Expression>
+              <Expression name="t_m1_p1_7"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 7]]></Expression>
+              <Expression name="t_m1_p1_8"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 8]]></Expression>
+              <Expression name="t_m1_p1_9"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 9]]></Expression>
+            </Expressions>
+            <Compare expression="t_m1_p1_0"><Group name="t_m1_p1_g0" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m1_p1_i0" x="126" y="208" width="16" height="34"><Image resource="temp_d0"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m1_p1_1"><Group name="t_m1_p1_g1" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m1_p1_i1" x="126" y="208" width="16" height="34"><Image resource="temp_d1"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m1_p1_2"><Group name="t_m1_p1_g2" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m1_p1_i2" x="126" y="208" width="16" height="34"><Image resource="temp_d2"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m1_p1_3"><Group name="t_m1_p1_g3" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m1_p1_i3" x="126" y="208" width="16" height="34"><Image resource="temp_d3"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m1_p1_4"><Group name="t_m1_p1_g4" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m1_p1_i4" x="126" y="208" width="16" height="34"><Image resource="temp_d4"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m1_p1_5"><Group name="t_m1_p1_g5" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m1_p1_i5" x="126" y="208" width="16" height="34"><Image resource="temp_d5"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m1_p1_6"><Group name="t_m1_p1_g6" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m1_p1_i6" x="126" y="208" width="16" height="34"><Image resource="temp_d6"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m1_p1_7"><Group name="t_m1_p1_g7" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m1_p1_i7" x="126" y="208" width="16" height="34"><Image resource="temp_d7"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m1_p1_8"><Group name="t_m1_p1_g8" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m1_p1_i8" x="126" y="208" width="16" height="34"><Image resource="temp_d8"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_m1_p1_9"><Group name="t_m1_p1_g9" x="0" y="0" width="450" height="450">
+              <PartImage name="t_m1_p1_i9" x="126" y="208" width="16" height="34"><Image resource="temp_d9"/></PartImage>
+            </Group></Compare>
+          </Condition>
+          <PartImage name="t_m1_deg" x="142" y="208" width="9" height="34"><Image resource="temp_deg"/></PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="t_p3">
+          <Group name="t_p3_g" x="0" y="0" width="450" height="450">
+          <Condition>
+            <Expressions>
+              <Expression name="t_p3_p0_0"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 100) % 10) == 0]]></Expression>
+              <Expression name="t_p3_p0_1"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 100) % 10) == 1]]></Expression>
+              <Expression name="t_p3_p0_2"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 100) % 10) == 2]]></Expression>
+              <Expression name="t_p3_p0_3"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 100) % 10) == 3]]></Expression>
+              <Expression name="t_p3_p0_4"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 100) % 10) == 4]]></Expression>
+              <Expression name="t_p3_p0_5"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 100) % 10) == 5]]></Expression>
+              <Expression name="t_p3_p0_6"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 100) % 10) == 6]]></Expression>
+              <Expression name="t_p3_p0_7"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 100) % 10) == 7]]></Expression>
+              <Expression name="t_p3_p0_8"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 100) % 10) == 8]]></Expression>
+              <Expression name="t_p3_p0_9"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 100) % 10) == 9]]></Expression>
+            </Expressions>
+            <Compare expression="t_p3_p0_0"><Group name="t_p3_p0_g0" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p0_i0" x="104" y="208" width="16" height="34"><Image resource="temp_d0"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p0_1"><Group name="t_p3_p0_g1" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p0_i1" x="104" y="208" width="16" height="34"><Image resource="temp_d1"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p0_2"><Group name="t_p3_p0_g2" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p0_i2" x="104" y="208" width="16" height="34"><Image resource="temp_d2"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p0_3"><Group name="t_p3_p0_g3" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p0_i3" x="104" y="208" width="16" height="34"><Image resource="temp_d3"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p0_4"><Group name="t_p3_p0_g4" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p0_i4" x="104" y="208" width="16" height="34"><Image resource="temp_d4"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p0_5"><Group name="t_p3_p0_g5" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p0_i5" x="104" y="208" width="16" height="34"><Image resource="temp_d5"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p0_6"><Group name="t_p3_p0_g6" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p0_i6" x="104" y="208" width="16" height="34"><Image resource="temp_d6"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p0_7"><Group name="t_p3_p0_g7" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p0_i7" x="104" y="208" width="16" height="34"><Image resource="temp_d7"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p0_8"><Group name="t_p3_p0_g8" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p0_i8" x="104" y="208" width="16" height="34"><Image resource="temp_d8"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p0_9"><Group name="t_p3_p0_g9" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p0_i9" x="104" y="208" width="16" height="34"><Image resource="temp_d9"/></PartImage>
+            </Group></Compare>
+          </Condition>
+          <Condition>
+            <Expressions>
+              <Expression name="t_p3_p1_0"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 0]]></Expression>
+              <Expression name="t_p3_p1_1"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 1]]></Expression>
+              <Expression name="t_p3_p1_2"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 2]]></Expression>
+              <Expression name="t_p3_p1_3"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 3]]></Expression>
+              <Expression name="t_p3_p1_4"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 4]]></Expression>
+              <Expression name="t_p3_p1_5"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 5]]></Expression>
+              <Expression name="t_p3_p1_6"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 6]]></Expression>
+              <Expression name="t_p3_p1_7"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 7]]></Expression>
+              <Expression name="t_p3_p1_8"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 8]]></Expression>
+              <Expression name="t_p3_p1_9"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 9]]></Expression>
+            </Expressions>
+            <Compare expression="t_p3_p1_0"><Group name="t_p3_p1_g0" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p1_i0" x="120" y="208" width="16" height="34"><Image resource="temp_d0"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p1_1"><Group name="t_p3_p1_g1" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p1_i1" x="120" y="208" width="16" height="34"><Image resource="temp_d1"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p1_2"><Group name="t_p3_p1_g2" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p1_i2" x="120" y="208" width="16" height="34"><Image resource="temp_d2"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p1_3"><Group name="t_p3_p1_g3" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p1_i3" x="120" y="208" width="16" height="34"><Image resource="temp_d3"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p1_4"><Group name="t_p3_p1_g4" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p1_i4" x="120" y="208" width="16" height="34"><Image resource="temp_d4"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p1_5"><Group name="t_p3_p1_g5" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p1_i5" x="120" y="208" width="16" height="34"><Image resource="temp_d5"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p1_6"><Group name="t_p3_p1_g6" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p1_i6" x="120" y="208" width="16" height="34"><Image resource="temp_d6"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p1_7"><Group name="t_p3_p1_g7" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p1_i7" x="120" y="208" width="16" height="34"><Image resource="temp_d7"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p1_8"><Group name="t_p3_p1_g8" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p1_i8" x="120" y="208" width="16" height="34"><Image resource="temp_d8"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p1_9"><Group name="t_p3_p1_g9" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p1_i9" x="120" y="208" width="16" height="34"><Image resource="temp_d9"/></PartImage>
+            </Group></Compare>
+          </Condition>
+          <Condition>
+            <Expressions>
+              <Expression name="t_p3_p2_0"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 0]]></Expression>
+              <Expression name="t_p3_p2_1"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 1]]></Expression>
+              <Expression name="t_p3_p2_2"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 2]]></Expression>
+              <Expression name="t_p3_p2_3"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 3]]></Expression>
+              <Expression name="t_p3_p2_4"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 4]]></Expression>
+              <Expression name="t_p3_p2_5"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 5]]></Expression>
+              <Expression name="t_p3_p2_6"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 6]]></Expression>
+              <Expression name="t_p3_p2_7"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 7]]></Expression>
+              <Expression name="t_p3_p2_8"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 8]]></Expression>
+              <Expression name="t_p3_p2_9"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 9]]></Expression>
+            </Expressions>
+            <Compare expression="t_p3_p2_0"><Group name="t_p3_p2_g0" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p2_i0" x="136" y="208" width="16" height="34"><Image resource="temp_d0"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p2_1"><Group name="t_p3_p2_g1" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p2_i1" x="136" y="208" width="16" height="34"><Image resource="temp_d1"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p2_2"><Group name="t_p3_p2_g2" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p2_i2" x="136" y="208" width="16" height="34"><Image resource="temp_d2"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p2_3"><Group name="t_p3_p2_g3" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p2_i3" x="136" y="208" width="16" height="34"><Image resource="temp_d3"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p2_4"><Group name="t_p3_p2_g4" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p2_i4" x="136" y="208" width="16" height="34"><Image resource="temp_d4"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p2_5"><Group name="t_p3_p2_g5" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p2_i5" x="136" y="208" width="16" height="34"><Image resource="temp_d5"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p2_6"><Group name="t_p3_p2_g6" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p2_i6" x="136" y="208" width="16" height="34"><Image resource="temp_d6"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p2_7"><Group name="t_p3_p2_g7" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p2_i7" x="136" y="208" width="16" height="34"><Image resource="temp_d7"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p2_8"><Group name="t_p3_p2_g8" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p2_i8" x="136" y="208" width="16" height="34"><Image resource="temp_d8"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p3_p2_9"><Group name="t_p3_p2_g9" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p3_p2_i9" x="136" y="208" width="16" height="34"><Image resource="temp_d9"/></PartImage>
+            </Group></Compare>
+          </Condition>
+          <PartImage name="t_p3_deg" x="152" y="208" width="9" height="34"><Image resource="temp_deg"/></PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="t_p2">
+          <Group name="t_p2_g" x="0" y="0" width="450" height="450">
+          <Condition>
+            <Expressions>
+              <Expression name="t_p2_p0_0"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 0]]></Expression>
+              <Expression name="t_p2_p0_1"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 1]]></Expression>
+              <Expression name="t_p2_p0_2"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 2]]></Expression>
+              <Expression name="t_p2_p0_3"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 3]]></Expression>
+              <Expression name="t_p2_p0_4"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 4]]></Expression>
+              <Expression name="t_p2_p0_5"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 5]]></Expression>
+              <Expression name="t_p2_p0_6"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 6]]></Expression>
+              <Expression name="t_p2_p0_7"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 7]]></Expression>
+              <Expression name="t_p2_p0_8"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 8]]></Expression>
+              <Expression name="t_p2_p0_9"><![CDATA[(floor(abs([WEATHER.TEMPERATURE]) / 10) % 10) == 9]]></Expression>
+            </Expressions>
+            <Compare expression="t_p2_p0_0"><Group name="t_p2_p0_g0" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p0_i0" x="112" y="208" width="16" height="34"><Image resource="temp_d0"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p0_1"><Group name="t_p2_p0_g1" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p0_i1" x="112" y="208" width="16" height="34"><Image resource="temp_d1"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p0_2"><Group name="t_p2_p0_g2" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p0_i2" x="112" y="208" width="16" height="34"><Image resource="temp_d2"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p0_3"><Group name="t_p2_p0_g3" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p0_i3" x="112" y="208" width="16" height="34"><Image resource="temp_d3"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p0_4"><Group name="t_p2_p0_g4" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p0_i4" x="112" y="208" width="16" height="34"><Image resource="temp_d4"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p0_5"><Group name="t_p2_p0_g5" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p0_i5" x="112" y="208" width="16" height="34"><Image resource="temp_d5"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p0_6"><Group name="t_p2_p0_g6" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p0_i6" x="112" y="208" width="16" height="34"><Image resource="temp_d6"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p0_7"><Group name="t_p2_p0_g7" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p0_i7" x="112" y="208" width="16" height="34"><Image resource="temp_d7"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p0_8"><Group name="t_p2_p0_g8" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p0_i8" x="112" y="208" width="16" height="34"><Image resource="temp_d8"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p0_9"><Group name="t_p2_p0_g9" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p0_i9" x="112" y="208" width="16" height="34"><Image resource="temp_d9"/></PartImage>
+            </Group></Compare>
+          </Condition>
+          <Condition>
+            <Expressions>
+              <Expression name="t_p2_p1_0"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 0]]></Expression>
+              <Expression name="t_p2_p1_1"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 1]]></Expression>
+              <Expression name="t_p2_p1_2"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 2]]></Expression>
+              <Expression name="t_p2_p1_3"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 3]]></Expression>
+              <Expression name="t_p2_p1_4"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 4]]></Expression>
+              <Expression name="t_p2_p1_5"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 5]]></Expression>
+              <Expression name="t_p2_p1_6"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 6]]></Expression>
+              <Expression name="t_p2_p1_7"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 7]]></Expression>
+              <Expression name="t_p2_p1_8"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 8]]></Expression>
+              <Expression name="t_p2_p1_9"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 9]]></Expression>
+            </Expressions>
+            <Compare expression="t_p2_p1_0"><Group name="t_p2_p1_g0" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p1_i0" x="128" y="208" width="16" height="34"><Image resource="temp_d0"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p1_1"><Group name="t_p2_p1_g1" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p1_i1" x="128" y="208" width="16" height="34"><Image resource="temp_d1"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p1_2"><Group name="t_p2_p1_g2" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p1_i2" x="128" y="208" width="16" height="34"><Image resource="temp_d2"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p1_3"><Group name="t_p2_p1_g3" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p1_i3" x="128" y="208" width="16" height="34"><Image resource="temp_d3"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p1_4"><Group name="t_p2_p1_g4" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p1_i4" x="128" y="208" width="16" height="34"><Image resource="temp_d4"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p1_5"><Group name="t_p2_p1_g5" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p1_i5" x="128" y="208" width="16" height="34"><Image resource="temp_d5"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p1_6"><Group name="t_p2_p1_g6" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p1_i6" x="128" y="208" width="16" height="34"><Image resource="temp_d6"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p1_7"><Group name="t_p2_p1_g7" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p1_i7" x="128" y="208" width="16" height="34"><Image resource="temp_d7"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p1_8"><Group name="t_p2_p1_g8" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p1_i8" x="128" y="208" width="16" height="34"><Image resource="temp_d8"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p2_p1_9"><Group name="t_p2_p1_g9" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p2_p1_i9" x="128" y="208" width="16" height="34"><Image resource="temp_d9"/></PartImage>
+            </Group></Compare>
+          </Condition>
+          <PartImage name="t_p2_deg" x="144" y="208" width="9" height="34"><Image resource="temp_deg"/></PartImage>
+          </Group>
+        </Compare>
+        <Compare expression="t_p1">
+          <Group name="t_p1_g" x="0" y="0" width="450" height="450">
+          <Condition>
+            <Expressions>
+              <Expression name="t_p1_p0_0"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 0]]></Expression>
+              <Expression name="t_p1_p0_1"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 1]]></Expression>
+              <Expression name="t_p1_p0_2"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 2]]></Expression>
+              <Expression name="t_p1_p0_3"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 3]]></Expression>
+              <Expression name="t_p1_p0_4"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 4]]></Expression>
+              <Expression name="t_p1_p0_5"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 5]]></Expression>
+              <Expression name="t_p1_p0_6"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 6]]></Expression>
+              <Expression name="t_p1_p0_7"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 7]]></Expression>
+              <Expression name="t_p1_p0_8"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 8]]></Expression>
+              <Expression name="t_p1_p0_9"><![CDATA[(abs([WEATHER.TEMPERATURE]) % 10) == 9]]></Expression>
+            </Expressions>
+            <Compare expression="t_p1_p0_0"><Group name="t_p1_p0_g0" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p1_p0_i0" x="120" y="208" width="16" height="34"><Image resource="temp_d0"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p1_p0_1"><Group name="t_p1_p0_g1" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p1_p0_i1" x="120" y="208" width="16" height="34"><Image resource="temp_d1"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p1_p0_2"><Group name="t_p1_p0_g2" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p1_p0_i2" x="120" y="208" width="16" height="34"><Image resource="temp_d2"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p1_p0_3"><Group name="t_p1_p0_g3" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p1_p0_i3" x="120" y="208" width="16" height="34"><Image resource="temp_d3"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p1_p0_4"><Group name="t_p1_p0_g4" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p1_p0_i4" x="120" y="208" width="16" height="34"><Image resource="temp_d4"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p1_p0_5"><Group name="t_p1_p0_g5" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p1_p0_i5" x="120" y="208" width="16" height="34"><Image resource="temp_d5"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p1_p0_6"><Group name="t_p1_p0_g6" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p1_p0_i6" x="120" y="208" width="16" height="34"><Image resource="temp_d6"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p1_p0_7"><Group name="t_p1_p0_g7" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p1_p0_i7" x="120" y="208" width="16" height="34"><Image resource="temp_d7"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p1_p0_8"><Group name="t_p1_p0_g8" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p1_p0_i8" x="120" y="208" width="16" height="34"><Image resource="temp_d8"/></PartImage>
+            </Group></Compare>
+            <Compare expression="t_p1_p0_9"><Group name="t_p1_p0_g9" x="0" y="0" width="450" height="450">
+              <PartImage name="t_p1_p0_i9" x="120" y="208" width="16" height="34"><Image resource="temp_d9"/></PartImage>
+            </Group></Compare>
+          </Condition>
+          <PartImage name="t_p1_deg" x="136" y="208" width="9" height="34"><Image resource="temp_deg"/></PartImage>
+          </Group>
+        </Compare>
+        <Default>
+          <Group name="t_na" x="0" y="0" width="450" height="450">
+            <PartImage name="t_na_1" x="118" y="208" width="15" height="34"><Image resource="temp_dash"/></PartImage>
+            <PartImage name="t_na_2" x="133" y="208" width="15" height="34"><Image resource="temp_dash"/></PartImage>
+          </Group>
+        </Default>
+      </Condition>
+      <PartImage name="weather_window_glass" x="62" y="198" width="104" height="54">
+        <Image resource="weather_glass"/>
+      </PartImage>
+      <Variant mode="AMBIENT" target="alpha" value="190"/>
+    </Group>
+
     <!-- Aiguilles des heures et des minutes, luminescentes -->
     <AnalogClock x="0" y="0" width="450" height="450">
       <HourHand resource="hand_hour" x="209" y="78" width="32" height="174" pivotX="0.5" pivotY="0.8448"><Variant mode="AMBIENT" target="alpha" value="210"/></HourHand>

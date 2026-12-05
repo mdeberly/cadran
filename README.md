@@ -7,7 +7,7 @@ Deux applications :
 | Fichier | Où l'installer | Rôle |
 |---|---|---|
 | `dist/cadran-telephone.apk` | Téléphone (Galaxy S23) | App compagnon : aperçu, guide d'installation, envoi du cadran vers la montre |
-| `dist/cadran-montre.apk` | Montre (Galaxy Watch6 40 mm) | Le cadran lui‑même (Watch Face Format v1, Wear OS 4+) |
+| `dist/cadran-montre.apk` | Montre (Galaxy Watch6 40 mm) | Le cadran lui‑même (Watch Face Format v2, Wear OS 5+) |
 
 L'APK de la montre est aussi embarqué dans l'app téléphone (bouton « Envoyer le cadran »).
 
@@ -19,6 +19,7 @@ L'APK de la montre est aussi embarqué dans l'app téléphone (bouton « Envoyer
 - Fond noir « tapisserie » : grille de petits carrés en relief pyramidal séparés par des sillons
 - 12 index des heures en acier appliqués en relief contre le bord (biseau, ombre portée, insert luminescent sur la moitié côté bord) ; graduations des minutes en bleu luminescent
 - Guichet jour + date à 3 heures, contre le chiffre 3 : cadre acier sombre à deux ouvertures séparées par un pont, disque noir imprimé en Bodoni blanc tamisé (« SAM » | « 5 »), ombre du cadran sur le disque et reflet du verre
+- Guichet météo à 9 heures, en regard du guichet date : deux disques séparés par un pont, icône de la météo actuelle (soleil/lune, nuages, pluie, neige, orage, brouillard, vent…) et température en Bodoni (« 12° ») ; « –– » si la montre n'a pas de données météo. Nécessite Wear OS 5 (One UI 6 Watch ou plus récent)
 - Inscriptions : monogramme doré appliqué « M.D. » et « 1986 » sous le 12, « CHRONOMÈTRE / AUTOMATIQUE » au-dessus du 6
 - Uniquement heures, minutes, secondes : aucune complication
 - Personnalisable sur la montre ou dans Galaxy Wearable :
