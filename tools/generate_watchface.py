@@ -52,9 +52,12 @@ ACCENT = "[CONFIGURATION.themeColor.0]"
 ACCENT_DIM = "[CONFIGURATION.themeColor.1]"
 
 # Géométrie des aiguilles : (fichier, largeur, longueur vers la pointe, longueur de queue)
-HOUR = ("hand_hour", 20, 118, 18)
-MINUTE = ("hand_minute", 14, 178, 18)
-SECOND = ("hand_second", 14, 196, 42)
+# Aiguilles « glaive » : étroites au centre, s'élargissant jusqu'aux 2/3 puis pointe effilée.
+HOUR = ("hand_hour", 26, 122, 20)
+MINUTE = ("hand_minute", 22, 184, 20)
+SECOND = ("hand_second", 16, 198, 42)
+HAND_FRAME = 3.6        # épaisseur du métal autour de la luminescence (px du canevas)
+HAND_LUME_START = 24    # la luminescence commence à cette distance de l'axe
 
 # Couleur « luminescente » (Super-LumiNova bleu), relevée sur la photo de référence (#00A0AA)
 # puis légèrement éclaircie pour l'écran : cœur un peu plus clair + halo diffus.
@@ -90,10 +93,13 @@ def _shift(mask: Image.Image, dx: int, dy: int) -> Image.Image:
     return out
 
 
-def metal_framed_lume(lume: Image.Image, frame: int, glow_radius: float) -> Image.Image:
+def metal_framed_lume(lume: Image.Image, frame: int, glow_radius: float,
+                      outer: Image.Image | None = None) -> Image.Image:
     """Matière luminescente (masque `lume`) sertie dans un contour métallique sombre biseauté,
-    avec un halo de lumière qui déborde autour du métal."""
-    outer = _dilate(lume, frame)
+    avec un halo de lumière qui déborde autour du métal. `outer` : silhouette du métal
+    (par défaut, `lume` élargi de `frame`)."""
+    if outer is None:
+        outer = _dilate(lume, frame)
     k = max(1, frame // 2)
     ring = ImageChops.subtract(outer, lume)
     hl = ImageChops.multiply(ring, ImageChops.subtract(outer, _shift(outer, k, k)))
@@ -128,23 +134,41 @@ def hand_image(width: int, tip: int, tail: int, kind: str) -> Image.Image:
     d = ImageDraw.Draw(img)
     W, H = width * scale, h * scale
     if kind == "lume":
-        # Aiguille en métal sombre remplie de matière luminescente, avec halo
+        # Aiguille glaive en métal sombre, remplie de matière luminescente, avec halo
         P = GLOW_PAD * scale
-        b = int(2.2 * scale)  # épaisseur du contour métallique
-        mask = Image.new("L", (W + 2 * P, H + 2 * P), 0)
-        ImageDraw.Draw(mask).rounded_rectangle(
-            (P + b, P + b, P + W - 1 - b, P + H - 1 - b), radius=W // 2 - b, fill=255
-        )
-        img = metal_framed_lume(mask, b, glow_radius=3.5 * scale)
+        Wt, Ht = W + 2 * P, H + 2 * P
+        cx, py = Wt / 2, P + tip * scale          # axe de rotation
+        hm = W / 2                                 # demi-largeur maximale
+        hb = hm * 0.42                             # demi-largeur à la base
+        L = tip * scale
+        outer = Image.new("L", (Wt, Ht), 0)
+        od = ImageDraw.Draw(outer)
+        od.polygon([
+            (cx - hb, py - 6 * scale), (cx - hm, py - 0.70 * L), (cx, py - L),
+            (cx + hm, py - 0.70 * L), (cx + hb, py - 6 * scale),
+        ], fill=255)
+        tw = hb * 0.75                             # queue
+        od.rounded_rectangle((cx - tw, py - 8 * scale, cx + tw, py + tail * scale), radius=tw, fill=255)
+        hub = 8 * scale                            # moyeu
+        od.ellipse((cx - hub, py - hub, cx + hub, py + hub), fill=255)
+        b = int(HAND_FRAME * scale)
+        lume = outer.filter(ImageFilter.MinFilter(2 * b + 1))
+        cut = Image.new("L", (Wt, Ht), 0)
+        ImageDraw.Draw(cut).rectangle((0, 0, Wt, py - HAND_LUME_START * scale), fill=255)
+        lume = ImageChops.multiply(lume, cut)
+        img = metal_framed_lume(lume, b, glow_radius=3.5 * scale, outer=outer)
         return img.resize((width + 2 * GLOW_PAD, h + 2 * GLOW_PAD), Image.LANCZOS)
     elif kind == "second":
-        needle = 4 * scale
-        x0 = (W - needle) // 2
-        d.rounded_rectangle((x0, 0, x0 + needle - 1, H - 1), radius=needle // 2, fill=(255, 255, 255, 255))
-        # contrepoids dans la queue
+        # Trotteuse fine avec flèche près de la pointe et contrepoids
+        needle = 3 * scale
+        x0 = (W - needle) / 2
+        d.rounded_rectangle((x0, 0, x0 + needle, H - 1), radius=needle // 2, fill=(255, 255, 255, 255))
+        ay = 22 * scale                            # flèche (pointe vers l'extérieur)
+        d.polygon([(W / 2, ay - 14 * scale), (W / 2 - W / 2 + scale, ay + 6 * scale),
+                   (W / 2 + W / 2 - scale, ay + 6 * scale)], fill=(255, 255, 255, 255))
         cy = H - int(tail * 0.45 * scale)
-        r = W // 2 - 1
-        d.ellipse((W // 2 - r, cy - r, W // 2 + r, cy + r), fill=(255, 255, 255, 255))
+        r = 5.5 * scale
+        d.ellipse((W / 2 - r, cy - r, W / 2 + r, cy + r), fill=(255, 255, 255, 255))
     return img.resize((width, h), Image.LANCZOS)
 
 

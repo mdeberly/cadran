@@ -195,14 +195,14 @@
 
     <!-- Aiguilles des heures et des minutes, luminescentes -->
     <AnalogClock x="0" y="0" width="450" height="450">
-      <HourHand resource="hand_hour" x="208" y="100" width="34" height="150" pivotX="0.5" pivotY="0.8333"><Variant mode="AMBIENT" target="alpha" value="210"/></HourHand>
-      <MinuteHand resource="hand_minute" x="211" y="40" width="28" height="210" pivotX="0.5" pivotY="0.8810"><Variant mode="AMBIENT" target="alpha" value="210"/></MinuteHand>
+      <HourHand resource="hand_hour" x="205" y="96" width="40" height="156" pivotX="0.5" pivotY="0.8269"><Variant mode="AMBIENT" target="alpha" value="210"/></HourHand>
+      <MinuteHand resource="hand_minute" x="207" y="34" width="36" height="218" pivotX="0.5" pivotY="0.8761"><Variant mode="AMBIENT" target="alpha" value="210"/></MinuteHand>
     </AnalogClock>
     <!-- Trotteuse (désactivable) -->
     <BooleanConfiguration id="showSeconds">
       <BooleanOption id="TRUE">
         <AnalogClock x="0" y="0" width="450" height="450">
-          <SecondHand resource="hand_second" x="218" y="29" width="14" height="238" pivotX="0.5" pivotY="0.8235" tintColor="[CONFIGURATION.themeColor.0]"></SecondHand>
+          <SecondHand resource="hand_second" x="217" y="27" width="16" height="240" pivotX="0.5" pivotY="0.8250" tintColor="[CONFIGURATION.themeColor.0]"></SecondHand>
           <Variant mode="AMBIENT" target="alpha" value="0"/>
         </AnalogClock>
       </BooleanOption>
