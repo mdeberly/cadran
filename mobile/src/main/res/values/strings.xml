@@ -25,7 +25,7 @@
     <string name="btn_wearable">Ouvrir Galaxy Wearable</string>
 
     <string name="customize_title">Personnalisation</string>
-    <string name="customize_body">• 7 couleurs d\'accent\n• 4 fonds : tapisserie noire, noir, graphite, bleu nuit\n• Trotteuse activable / désactivable\n• 3 complications au choix (par défaut : batterie, pas, lever/coucher du soleil)\n• Mode Always On Display économe en énergie</string>
+    <string name="customize_body">• 7 couleurs d\'accent\n• 4 fonds : tapisserie noire, noir, graphite, bleu nuit\n• Trotteuse activable / désactivable\n• Guichet de date à 3 heures (jour en français + date)\n• Mode Always On Display économe en énergie</string>
 
     <string name="share_title">Envoyer le cadran avec…</string>
     <string name="saved_ok">APK enregistré dans Téléchargements : %1$s</string>

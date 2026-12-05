@@ -18,8 +18,5 @@
     <string name="bg_graphite">Graphite</string>
     <string name="bg_navy">Bleu nuit</string>
 
-    <string name="comp_left">Gauche</string>
-    <string name="comp_right">Droite</string>
-    <string name="comp_bottom">Bas</string>
     <string name="bg_tapisserie">Tapisserie noire</string>
 </resources>

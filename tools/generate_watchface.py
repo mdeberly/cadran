@@ -71,13 +71,6 @@ def add_glow(img: Image.Image, radius: float, strength: float = 0.65) -> Image.I
     return glow
 
 
-# Complications : (slotId, nom, centre x, centre y, fournisseur par défaut, type par défaut)
-COMP_SIZE = 80
-COMPLICATIONS = [
-    ("0", "comp_left", 140, 225, "WATCH_BATTERY", "RANGED_VALUE"),
-    ("1", "comp_right", 310, 225, "STEP_COUNT", "SHORT_TEXT"),
-    ("2", "comp_bottom", 225, 308, "SUNRISE_SUNSET", "SHORT_TEXT"),
-]
 
 
 # --------------------------------------------------------------------------
@@ -278,119 +271,87 @@ def background_xml() -> str:
     return "    <!-- Fond (personnalisable) -->\n    <ListConfiguration id=\"background\">\n" + "\n".join(opts) + "\n    </ListConfiguration>"
 
 
-def date_xml() -> str:
-    return f"""
-    <!-- Date : « SAM. 5 » -->
-    <PartText name="date" x="125" y="94" width="200" height="34">
-      <Text align="CENTER">
-        <Font family="SYNC_TO_DEVICE" size="22" weight="MEDIUM" color="#FFFFFFFF">
-          <Upper><Template>%s<Parameter expression="[DAY_OF_WEEK_S]"/></Template></Upper>
-        </Font>
-      </Text>
-      <Variant mode="AMBIENT" target="alpha" value="190"/>
-    </PartText>
-    <PartText name="day" x="175" y="124" width="100" height="36">
-      <Text align="CENTER">
-        <Font family="SYNC_TO_DEVICE" size="28" weight="BOLD" color="{ACCENT}">
-          <Template>%s<Parameter expression="[DAY]"/></Template>
-        </Font>
-      </Text>
-      <Variant mode="AMBIENT" target="alpha" value="190"/>
-    </PartText>"""
+# --------------------------------------------------------------------------
+# Guichet de date à 3 heures : « SAM 5 » (jour en français, 3 lettres)
+# --------------------------------------------------------------------------
+# [DAY_OF_WEEK] : 1 = dimanche ... 7 = samedi (spécification WFF)
+DAYS_FR = ["DIM", "LUN", "MAR", "MER", "JEU", "VEN", "SAM"]
+WIN_W, WIN_H = 92, 34          # ouverture du guichet
+WIN_CX, WIN_CY = 308, C        # centre : entre l'axe et le chiffre 3
+WIN_FRAME = 4                  # épaisseur du cadre en acier
+WIN_X, WIN_Y = WIN_CX - WIN_W / 2, WIN_CY - WIN_H / 2
 
 
-def complication_xml(slot) -> str:
-    sid, name, cx, cy, provider, ptype = slot
-    s = COMP_SIZE
-    x, y = cx - s / 2, cy - s / 2
-    h = s / 2
-    ring = f"""          <PartDraw name="{name}_ring" x="0" y="0" width="{s}" height="{s}">
-            <Ellipse x="3" y="3" width="{s - 6}" height="{s - 6}">
-              <Fill color="#FF141414"/>
-              <Stroke color="#FF3A3A3A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>"""
+def date_window_xml() -> str:
+    fx, fy = WIN_X - WIN_FRAME, WIN_Y - WIN_FRAME
+    fw, fh = WIN_W + 2 * WIN_FRAME, WIN_H + 2 * WIN_FRAME
+    exprs = "\n".join(
+        f'          <Expression name="dow{i + 1}"><![CDATA[[DAY_OF_WEEK] == {i + 1}]]></Expression>'
+        for i in range(7)
+    )
 
-    def text(part, y0, hgt, size, expr, color="#FFFFFFFF", weight="SEMI_BOLD"):
-        return f"""          <PartText name="{name}_{part}" x="8" y="{y0}" width="{s - 16}" height="{hgt}">
-            <Text align="CENTER" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="{size}" weight="{weight}" color="{color}">
-                <Template>%s<Parameter expression="{expr}"/></Template>
+    def texts(color, suffix):
+        return "\n".join(
+            f"""        <Compare expression="dow{i + 1}">
+          <PartText name="date_{suffix}_{i + 1}" x="{WIN_X:g}" y="{WIN_Y:g}" width="{WIN_W}" height="{WIN_H}">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="{color}">
+                <Template>{day}  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
-          </PartText>"""
+          </PartText>
+        </Compare>"""
+            for i, day in enumerate(DAYS_FR)
+        )
 
-    def icon(y0, sz):
-        return f"""          <PartImage name="{name}_icon" x="{h - sz / 2:g}" y="{y0}" width="{sz}" height="{sz}" tintColor="{ACCENT}">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>"""
-
-    value_angle = (
-        "([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / "
-        "([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]) * 360"
-    )
-    ranged = f"""        <Complication type="RANGED_VALUE">
-          <Group name="{name}_ranged" x="0" y="0" width="{s}" height="{s}">
-          <PartDraw name="{name}_track" x="0" y="0" width="{s}" height="{s}">
-            <Ellipse x="3" y="3" width="{s - 6}" height="{s - 6}">
-              <Fill color="#FF141414"/>
-            </Ellipse>
-            <Arc centerX="{h:g}" centerY="{h:g}" width="{s - 10}" height="{s - 10}" startAngle="0" endAngle="360">
-              <Stroke color="{ACCENT_DIM}" thickness="6"/>
-            </Arc>
-          </PartDraw>
-          <PartDraw name="{name}_progress" x="0" y="0" width="{s}" height="{s}">
-            <Arc centerX="{h:g}" centerY="{h:g}" width="{s - 10}" height="{s - 10}" startAngle="0" endAngle="0">
-              <Stroke color="{ACCENT}" thickness="6" cap="ROUND"/>
-              <Transform target="endAngle" value="{escape(value_angle)}"/>
-            </Arc>
-          </PartDraw>
-{icon(13, 20)}
-{text("value", 36, 26, 19, "[COMPLICATION.TEXT]")}
-          </Group>
-        </Complication>"""
-    short = f"""        <Complication type="SHORT_TEXT">
-          <Group name="{name}_short" x="0" y="0" width="{s}" height="{s}">
-{ring}
-{icon(10, 20)}
-{text("text", 30, 26, 19, "[COMPLICATION.TEXT]")}
-{text("title", 53, 18, 13, "[COMPLICATION.TITLE]", "#FFB0B0B0", "NORMAL")}
-          </Group>
-        </Complication>"""
-    mono = f"""        <Complication type="MONOCHROMATIC_IMAGE">
-          <Group name="{name}_mono" x="0" y="0" width="{s}" height="{s}">
-{ring}
-{icon(int(h - 18), 36)}
-          </Group>
-        </Complication>"""
-    small = f"""        <Complication type="SMALL_IMAGE">
-          <Group name="{name}_small" x="0" y="0" width="{s}" height="{s}">
-{ring}
-          <PartImage name="{name}_small_image" x="{h - 24:g}" y="{h - 24:g}" width="48" height="48">
-            <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
-          </PartImage>
-          </Group>
-        </Complication>"""
-    empty = f"""        <Complication type="EMPTY">
-          <Group name="{name}_empty" x="0" y="0" width="{s}" height="{s}">
-          <PartDraw name="{name}_empty_ring" x="0" y="0" width="{s}" height="{s}">
-            <Ellipse x="3" y="3" width="{s - 6}" height="{s - 6}">
-              <Stroke color="#FF2A2A2A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          </Group>
-        </Complication>"""
-    return f"""    <ComplicationSlot slotId="{sid}" name="{name}" displayName="{name}" x="{x:g}" y="{y:g}" width="{s}" height="{s}"
-        supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="{provider}" defaultSystemProviderType="{ptype}"/>
-      <BoundingOval x="0" y="0" width="{s}" height="{s}"/>
-{ranged}
-{short}
-{mono}
-{small}
-{empty}
-      <Variant mode="AMBIENT" target="alpha" value="150"/>
-    </ComplicationSlot>"""
+    return f"""
+    <!-- Guichet de date à 3 heures -->
+    <PartDraw name="date_window_frame" x="0" y="0" width="{SIZE}" height="{SIZE}">
+      <RoundRectangle x="{fx - 1:g}" y="{fy - 1:g}" width="{fw + 2:g}" height="{fh + 2:g}" cornerRadiusX="6" cornerRadiusY="6">
+        <Fill color="#FF000000"/>
+      </RoundRectangle>
+      <RoundRectangle x="{fx:g}" y="{fy:g}" width="{fw:g}" height="{fh:g}" cornerRadiusX="5" cornerRadiusY="5">
+        <Fill color="#FFB8BCC2">
+          <LinearGradient startX="{fx:g}" startY="{fy:g}" endX="{fx:g}" endY="{fy + fh:g}"
+              colors="#FFF4F6F8 #FF9DA2A8 #FF5E6268" positions="0 0.55 1"/>
+        </Fill>
+      </RoundRectangle>
+      <Variant mode="AMBIENT" target="alpha" value="120"/>
+    </PartDraw>
+    <!-- Fond du guichet : blanc (mode normal) / noir (affichage permanent) -->
+    <PartDraw name="date_window_paper" x="0" y="0" width="{SIZE}" height="{SIZE}">
+      <RoundRectangle x="{WIN_X:g}" y="{WIN_Y:g}" width="{WIN_W}" height="{WIN_H}" cornerRadiusX="3" cornerRadiusY="3">
+        <Fill color="#FFF3F1EA">
+          <LinearGradient startX="{WIN_X:g}" startY="{WIN_Y:g}" endX="{WIN_X:g}" endY="{WIN_Y + WIN_H:g}"
+              colors="#FFB9B7B0 #FFF3F1EA #FFF8F6F0" positions="0 0.22 1"/>
+        </Fill>
+      </RoundRectangle>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+    </PartDraw>
+    <PartDraw name="date_window_dark" x="0" y="0" width="{SIZE}" height="{SIZE}" alpha="0">
+      <RoundRectangle x="{WIN_X:g}" y="{WIN_Y:g}" width="{WIN_W}" height="{WIN_H}" cornerRadiusX="3" cornerRadiusY="3">
+        <Fill color="#FF000000"/>
+      </RoundRectangle>
+      <Variant mode="AMBIENT" target="alpha" value="255"/>
+    </PartDraw>
+    <Group name="date_text" x="0" y="0" width="{SIZE}" height="{SIZE}">
+      <Condition>
+        <Expressions>
+{exprs}
+        </Expressions>
+{texts("#FF111111", "day")}
+      </Condition>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+    </Group>
+    <Group name="date_text_ambient" x="0" y="0" width="{SIZE}" height="{SIZE}" alpha="0">
+      <Condition>
+        <Expressions>
+{exprs}
+        </Expressions>
+{texts("#FFBFBFBF", "amb")}
+      </Condition>
+      <Variant mode="AMBIENT" target="alpha" value="255"/>
+    </Group>"""
 
 
 def hands_xml() -> str:
@@ -434,7 +395,6 @@ def user_configs_xml() -> str:
 
 
 def watchface_xml() -> str:
-    comps = "\n".join(complication_xml(c) for c in COMPLICATIONS)
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <!-- Fichier généré par tools/generate_watchface.py : modifiez le script plutôt que ce fichier. -->
 <WatchFace width="{SIZE}" height="{SIZE}" clipShape="CIRCLE">
@@ -445,9 +405,7 @@ def watchface_xml() -> str:
 {background_xml()}
 {ticks_xml()}
 {numerals_xml()}
-{date_xml()}
-    <!-- Complications (batterie, pas, lever/coucher du soleil par défaut) -->
-{comps}
+{date_window_xml()}
 {hands_xml()}
   </Scene>
 </WatchFace>
@@ -518,33 +476,24 @@ def render_preview(theme=THEMES[0], bg=BACKGROUNDS[0], out_size=450) -> Image.Im
 
     fr = find_font(False)
     fb = find_font(True)
-    f_date = ImageFont.truetype(fr, 20 * S) if fr else ImageFont.load_default()
-    f_day = ImageFont.truetype(fb, 25 * S) if fb else ImageFont.load_default()
-    f_comp = ImageFont.truetype(fb, 16 * S) if fb else ImageFont.load_default()
-    f_small = ImageFont.truetype(fr, 12 * S) if fr else ImageFont.load_default()
-    d.text((C * S, 111 * S), "SAM.", font=f_date, fill=(255, 255, 255, 255), anchor="mm")
-    d.text((C * S, 142 * S), "5", font=f_day, fill=accent, anchor="mm")
-
-    # complications d'exemple
-    previews = [("78 %", None, 0.78), ("6 482", "pas", None), ("17:02", "coucher", None)]
-    for (sid, name, cx, cy, *_), (txt, title, frac) in zip(COMPLICATIONS, previews):
-        r = (COMP_SIZE / 2 - 3) * S
-        d.ellipse((cx * S - r, cy * S - r, cx * S + r, cy * S + r), fill=(20, 20, 20, 255),
-                  outline=(58, 58, 58, 255) if frac is None else None, width=2 * S)
-        if frac is not None:
-            ra = (COMP_SIZE / 2 - 5) * S
-            box = (cx * S - ra, cy * S - ra, cx * S + ra, cy * S + ra)
-            d.arc(box, 0, 360, fill=accent_dim, width=6 * S)
-            d.arc(box, -90, -90 + 360 * frac, fill=accent, width=6 * S)
-            d.text((cx * S, (cy + 7) * S), txt, font=f_comp, fill=(255, 255, 255, 255), anchor="mm")
-            # petite icône batterie
-            bx, by = cx * S, (cy - 14) * S
-            d.rounded_rectangle((bx - 5 * S, by - 7 * S, bx + 5 * S, by + 7 * S), radius=2 * S, outline=accent, width=2 * S)
-            d.rectangle((bx - 2 * S, by - 10 * S, bx + 2 * S, by - 7 * S), fill=accent)
-        else:
-            d.text((cx * S, (cy - 1) * S), txt, font=f_comp, fill=(255, 255, 255, 255), anchor="mm")
-            d.text((cx * S, (cy + 17) * S), title, font=f_small, fill=(176, 176, 176, 255), anchor="mm")
-            d.ellipse((cx * S - 4 * S, (cy - 23) * S, cx * S + 4 * S, (cy - 15) * S), fill=accent)
+    f_date = ImageFont.truetype(fb, 21 * S) if fb else ImageFont.load_default()
+    # guichet de date
+    fx0, fy0 = (WIN_X - WIN_FRAME) * S, (WIN_Y - WIN_FRAME) * S
+    fx1, fy1 = (WIN_X + WIN_W + WIN_FRAME) * S, (WIN_Y + WIN_H + WIN_FRAME) * S
+    d.rounded_rectangle((fx0 - S, fy0 - S, fx1 + S, fy1 + S), radius=6 * S, fill=(0, 0, 0, 255))
+    steps_f = int(fy1 - fy0)
+    for k in range(steps_f):
+        t = k / steps_f
+        v = int(244 - (244 - 157) * min(t / 0.55, 1) - (157 - 94) * max(0, (t - 0.55) / 0.45))
+        d.line((fx0, fy0 + k, fx1, fy0 + k), fill=(v, v + 2, v + 4, 255))
+    frame_mask = Image.new("L", (N, N), 0)
+    ImageDraw.Draw(frame_mask).rounded_rectangle((fx0, fy0, fx1, fy1), radius=5 * S, fill=255)
+    wx0, wy0, wx1, wy1 = WIN_X * S, WIN_Y * S, (WIN_X + WIN_W) * S, (WIN_Y + WIN_H) * S
+    d.rounded_rectangle((wx0, wy0, wx1, wy1), radius=3 * S, fill=(243, 241, 234, 255))
+    for k in range(int(WIN_H * 0.22 * S)):
+        v = int(185 + (243 - 185) * k / (WIN_H * 0.22 * S))
+        d.line((wx0 + S, wy0 + k, wx1 - S, wy0 + k), fill=(v, v - 2, v - 7, 255))
+    d.text((WIN_CX * S, WIN_CY * S), "SAM  5", font=f_date, fill=(17, 17, 17, 255), anchor="mm")
 
     # aiguilles à 10:08:32
     def draw_hand(spec, deg, kind, color=None):

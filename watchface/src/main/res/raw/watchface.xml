@@ -167,312 +167,189 @@
       <Variant mode="AMBIENT" target="alpha" value="170"/>
     </PartImage>
 
-    <!-- Date : « SAM. 5 » -->
-    <PartText name="date" x="125" y="94" width="200" height="34">
-      <Text align="CENTER">
-        <Font family="SYNC_TO_DEVICE" size="22" weight="MEDIUM" color="#FFFFFFFF">
-          <Upper><Template>%s<Parameter expression="[DAY_OF_WEEK_S]"/></Template></Upper>
-        </Font>
-      </Text>
-      <Variant mode="AMBIENT" target="alpha" value="190"/>
-    </PartText>
-    <PartText name="day" x="175" y="124" width="100" height="36">
-      <Text align="CENTER">
-        <Font family="SYNC_TO_DEVICE" size="28" weight="BOLD" color="[CONFIGURATION.themeColor.0]">
-          <Template>%s<Parameter expression="[DAY]"/></Template>
-        </Font>
-      </Text>
-      <Variant mode="AMBIENT" target="alpha" value="190"/>
-    </PartText>
-    <!-- Complications (batterie, pas, lever/coucher du soleil par défaut) -->
-    <ComplicationSlot slotId="0" name="comp_left" displayName="comp_left" x="100" y="185" width="80" height="80"
-        supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="RANGED_VALUE"/>
-      <BoundingOval x="0" y="0" width="80" height="80"/>
-        <Complication type="RANGED_VALUE">
-          <Group name="comp_left_ranged" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_left_track" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-            </Ellipse>
-            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="360">
-              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="6"/>
-            </Arc>
-          </PartDraw>
-          <PartDraw name="comp_left_progress" x="0" y="0" width="80" height="80">
-            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="0">
-              <Stroke color="[CONFIGURATION.themeColor.0]" thickness="6" cap="ROUND"/>
-              <Transform target="endAngle" value="([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]) * 360"/>
-            </Arc>
-          </PartDraw>
-          <PartImage name="comp_left_icon" x="30" y="13" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          <PartText name="comp_left_value" x="8" y="36" width="64" height="26">
-            <Text align="CENTER" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
-                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+    <!-- Guichet de date à 3 heures -->
+    <PartDraw name="date_window_frame" x="0" y="0" width="450" height="450">
+      <RoundRectangle x="257" y="203" width="102" height="44" cornerRadiusX="6" cornerRadiusY="6">
+        <Fill color="#FF000000"/>
+      </RoundRectangle>
+      <RoundRectangle x="258" y="204" width="100" height="42" cornerRadiusX="5" cornerRadiusY="5">
+        <Fill color="#FFB8BCC2">
+          <LinearGradient startX="258" startY="204" endX="258" endY="246"
+              colors="#FFF4F6F8 #FF9DA2A8 #FF5E6268" positions="0 0.55 1"/>
+        </Fill>
+      </RoundRectangle>
+      <Variant mode="AMBIENT" target="alpha" value="120"/>
+    </PartDraw>
+    <!-- Fond du guichet : blanc (mode normal) / noir (affichage permanent) -->
+    <PartDraw name="date_window_paper" x="0" y="0" width="450" height="450">
+      <RoundRectangle x="262" y="208" width="92" height="34" cornerRadiusX="3" cornerRadiusY="3">
+        <Fill color="#FFF3F1EA">
+          <LinearGradient startX="262" startY="208" endX="262" endY="242"
+              colors="#FFB9B7B0 #FFF3F1EA #FFF8F6F0" positions="0 0.22 1"/>
+        </Fill>
+      </RoundRectangle>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+    </PartDraw>
+    <PartDraw name="date_window_dark" x="0" y="0" width="450" height="450" alpha="0">
+      <RoundRectangle x="262" y="208" width="92" height="34" cornerRadiusX="3" cornerRadiusY="3">
+        <Fill color="#FF000000"/>
+      </RoundRectangle>
+      <Variant mode="AMBIENT" target="alpha" value="255"/>
+    </PartDraw>
+    <Group name="date_text" x="0" y="0" width="450" height="450">
+      <Condition>
+        <Expressions>
+          <Expression name="dow1"><![CDATA[[DAY_OF_WEEK] == 1]]></Expression>
+          <Expression name="dow2"><![CDATA[[DAY_OF_WEEK] == 2]]></Expression>
+          <Expression name="dow3"><![CDATA[[DAY_OF_WEEK] == 3]]></Expression>
+          <Expression name="dow4"><![CDATA[[DAY_OF_WEEK] == 4]]></Expression>
+          <Expression name="dow5"><![CDATA[[DAY_OF_WEEK] == 5]]></Expression>
+          <Expression name="dow6"><![CDATA[[DAY_OF_WEEK] == 6]]></Expression>
+          <Expression name="dow7"><![CDATA[[DAY_OF_WEEK] == 7]]></Expression>
+        </Expressions>
+        <Compare expression="dow1">
+          <PartText name="date_day_1" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+                <Template>DIM  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
-          </Group>
-        </Complication>
-        <Complication type="SHORT_TEXT">
-          <Group name="comp_left_short" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_left_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-              <Stroke color="#FF3A3A3A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          <PartImage name="comp_left_icon" x="30" y="10" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          <PartText name="comp_left_text" x="8" y="30" width="64" height="26">
-            <Text align="CENTER" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
-                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+        </Compare>
+        <Compare expression="dow2">
+          <PartText name="date_day_2" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+                <Template>LUN  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
-          <PartText name="comp_left_title" x="8" y="53" width="64" height="18">
-            <Text align="CENTER" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="13" weight="NORMAL" color="#FFB0B0B0">
-                <Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template>
+        </Compare>
+        <Compare expression="dow3">
+          <PartText name="date_day_3" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+                <Template>MAR  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
-          </Group>
-        </Complication>
-        <Complication type="MONOCHROMATIC_IMAGE">
-          <Group name="comp_left_mono" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_left_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-              <Stroke color="#FF3A3A3A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          <PartImage name="comp_left_icon" x="22" y="22" width="36" height="36" tintColor="[CONFIGURATION.themeColor.0]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          </Group>
-        </Complication>
-        <Complication type="SMALL_IMAGE">
-          <Group name="comp_left_small" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_left_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-              <Stroke color="#FF3A3A3A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          <PartImage name="comp_left_small_image" x="16" y="16" width="48" height="48">
-            <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
-          </PartImage>
-          </Group>
-        </Complication>
-        <Complication type="EMPTY">
-          <Group name="comp_left_empty" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_left_empty_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Stroke color="#FF2A2A2A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          </Group>
-        </Complication>
-      <Variant mode="AMBIENT" target="alpha" value="150"/>
-    </ComplicationSlot>
-    <ComplicationSlot slotId="1" name="comp_right" displayName="comp_right" x="270" y="185" width="80" height="80"
-        supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
-      <BoundingOval x="0" y="0" width="80" height="80"/>
-        <Complication type="RANGED_VALUE">
-          <Group name="comp_right_ranged" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_right_track" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-            </Ellipse>
-            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="360">
-              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="6"/>
-            </Arc>
-          </PartDraw>
-          <PartDraw name="comp_right_progress" x="0" y="0" width="80" height="80">
-            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="0">
-              <Stroke color="[CONFIGURATION.themeColor.0]" thickness="6" cap="ROUND"/>
-              <Transform target="endAngle" value="([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]) * 360"/>
-            </Arc>
-          </PartDraw>
-          <PartImage name="comp_right_icon" x="30" y="13" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          <PartText name="comp_right_value" x="8" y="36" width="64" height="26">
-            <Text align="CENTER" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
-                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+        </Compare>
+        <Compare expression="dow4">
+          <PartText name="date_day_4" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+                <Template>MER  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
-          </Group>
-        </Complication>
-        <Complication type="SHORT_TEXT">
-          <Group name="comp_right_short" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_right_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-              <Stroke color="#FF3A3A3A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          <PartImage name="comp_right_icon" x="30" y="10" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          <PartText name="comp_right_text" x="8" y="30" width="64" height="26">
-            <Text align="CENTER" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
-                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+        </Compare>
+        <Compare expression="dow5">
+          <PartText name="date_day_5" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+                <Template>JEU  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
-          <PartText name="comp_right_title" x="8" y="53" width="64" height="18">
-            <Text align="CENTER" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="13" weight="NORMAL" color="#FFB0B0B0">
-                <Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template>
+        </Compare>
+        <Compare expression="dow6">
+          <PartText name="date_day_6" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+                <Template>VEN  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
-          </Group>
-        </Complication>
-        <Complication type="MONOCHROMATIC_IMAGE">
-          <Group name="comp_right_mono" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_right_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-              <Stroke color="#FF3A3A3A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          <PartImage name="comp_right_icon" x="22" y="22" width="36" height="36" tintColor="[CONFIGURATION.themeColor.0]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          </Group>
-        </Complication>
-        <Complication type="SMALL_IMAGE">
-          <Group name="comp_right_small" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_right_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-              <Stroke color="#FF3A3A3A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          <PartImage name="comp_right_small_image" x="16" y="16" width="48" height="48">
-            <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
-          </PartImage>
-          </Group>
-        </Complication>
-        <Complication type="EMPTY">
-          <Group name="comp_right_empty" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_right_empty_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Stroke color="#FF2A2A2A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          </Group>
-        </Complication>
-      <Variant mode="AMBIENT" target="alpha" value="150"/>
-    </ComplicationSlot>
-    <ComplicationSlot slotId="2" name="comp_bottom" displayName="comp_bottom" x="185" y="268" width="80" height="80"
-        supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
-      <DefaultProviderPolicy defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT"/>
-      <BoundingOval x="0" y="0" width="80" height="80"/>
-        <Complication type="RANGED_VALUE">
-          <Group name="comp_bottom_ranged" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_bottom_track" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-            </Ellipse>
-            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="360">
-              <Stroke color="[CONFIGURATION.themeColor.1]" thickness="6"/>
-            </Arc>
-          </PartDraw>
-          <PartDraw name="comp_bottom_progress" x="0" y="0" width="80" height="80">
-            <Arc centerX="40" centerY="40" width="70" height="70" startAngle="0" endAngle="0">
-              <Stroke color="[CONFIGURATION.themeColor.0]" thickness="6" cap="ROUND"/>
-              <Transform target="endAngle" value="([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]) * 360"/>
-            </Arc>
-          </PartDraw>
-          <PartImage name="comp_bottom_icon" x="30" y="13" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          <PartText name="comp_bottom_value" x="8" y="36" width="64" height="26">
-            <Text align="CENTER" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
-                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+        </Compare>
+        <Compare expression="dow7">
+          <PartText name="date_day_7" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FF111111">
+                <Template>SAM  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
-          </Group>
-        </Complication>
-        <Complication type="SHORT_TEXT">
-          <Group name="comp_bottom_short" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_bottom_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-              <Stroke color="#FF3A3A3A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          <PartImage name="comp_bottom_icon" x="30" y="10" width="20" height="20" tintColor="[CONFIGURATION.themeColor.0]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          <PartText name="comp_bottom_text" x="8" y="30" width="64" height="26">
-            <Text align="CENTER" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="19" weight="SEMI_BOLD" color="#FFFFFFFF">
-                <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+        </Compare>
+      </Condition>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+    </Group>
+    <Group name="date_text_ambient" x="0" y="0" width="450" height="450" alpha="0">
+      <Condition>
+        <Expressions>
+          <Expression name="dow1"><![CDATA[[DAY_OF_WEEK] == 1]]></Expression>
+          <Expression name="dow2"><![CDATA[[DAY_OF_WEEK] == 2]]></Expression>
+          <Expression name="dow3"><![CDATA[[DAY_OF_WEEK] == 3]]></Expression>
+          <Expression name="dow4"><![CDATA[[DAY_OF_WEEK] == 4]]></Expression>
+          <Expression name="dow5"><![CDATA[[DAY_OF_WEEK] == 5]]></Expression>
+          <Expression name="dow6"><![CDATA[[DAY_OF_WEEK] == 6]]></Expression>
+          <Expression name="dow7"><![CDATA[[DAY_OF_WEEK] == 7]]></Expression>
+        </Expressions>
+        <Compare expression="dow1">
+          <PartText name="date_amb_1" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
+                <Template>DIM  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
-          <PartText name="comp_bottom_title" x="8" y="53" width="64" height="18">
-            <Text align="CENTER" ellipsis="TRUE">
-              <Font family="SYNC_TO_DEVICE" size="13" weight="NORMAL" color="#FFB0B0B0">
-                <Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template>
+        </Compare>
+        <Compare expression="dow2">
+          <PartText name="date_amb_2" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
+                <Template>LUN  %s<Parameter expression="[DAY]"/></Template>
               </Font>
             </Text>
           </PartText>
-          </Group>
-        </Complication>
-        <Complication type="MONOCHROMATIC_IMAGE">
-          <Group name="comp_bottom_mono" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_bottom_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-              <Stroke color="#FF3A3A3A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          <PartImage name="comp_bottom_icon" x="22" y="22" width="36" height="36" tintColor="[CONFIGURATION.themeColor.0]">
-            <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
-          </PartImage>
-          </Group>
-        </Complication>
-        <Complication type="SMALL_IMAGE">
-          <Group name="comp_bottom_small" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_bottom_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Fill color="#FF141414"/>
-              <Stroke color="#FF3A3A3A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          <PartImage name="comp_bottom_small_image" x="16" y="16" width="48" height="48">
-            <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
-          </PartImage>
-          </Group>
-        </Complication>
-        <Complication type="EMPTY">
-          <Group name="comp_bottom_empty" x="0" y="0" width="80" height="80">
-          <PartDraw name="comp_bottom_empty_ring" x="0" y="0" width="80" height="80">
-            <Ellipse x="3" y="3" width="74" height="74">
-              <Stroke color="#FF2A2A2A" thickness="2"/>
-            </Ellipse>
-          </PartDraw>
-          </Group>
-        </Complication>
-      <Variant mode="AMBIENT" target="alpha" value="150"/>
-    </ComplicationSlot>
+        </Compare>
+        <Compare expression="dow3">
+          <PartText name="date_amb_3" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
+                <Template>MAR  %s<Parameter expression="[DAY]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="dow4">
+          <PartText name="date_amb_4" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
+                <Template>MER  %s<Parameter expression="[DAY]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="dow5">
+          <PartText name="date_amb_5" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
+                <Template>JEU  %s<Parameter expression="[DAY]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="dow6">
+          <PartText name="date_amb_6" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
+                <Template>VEN  %s<Parameter expression="[DAY]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="dow7">
+          <PartText name="date_amb_7" x="262" y="208" width="92" height="34">
+            <Text align="CENTER">
+              <Font family="SYNC_TO_DEVICE" size="23" weight="SEMI_BOLD" color="#FFBFBFBF">
+                <Template>SAM  %s<Parameter expression="[DAY]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+        </Compare>
+      </Condition>
+      <Variant mode="AMBIENT" target="alpha" value="255"/>
+    </Group>
 
     <!-- Aiguilles des heures et des minutes, luminescentes -->
     <AnalogClock x="0" y="0" width="450" height="450">

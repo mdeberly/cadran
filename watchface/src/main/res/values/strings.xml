@@ -18,8 +18,5 @@
     <string name="bg_graphite">Graphite</string>
     <string name="bg_navy">Navy</string>
 
-    <string name="comp_left">Left</string>
-    <string name="comp_right">Right</string>
-    <string name="comp_bottom">Bottom</string>
     <string name="bg_tapisserie">Black tapestry</string>
 </resources>
