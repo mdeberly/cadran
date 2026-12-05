@@ -52,9 +52,9 @@ ACCENT = "[CONFIGURATION.themeColor.0]"
 ACCENT_DIM = "[CONFIGURATION.themeColor.1]"
 
 # Géométrie des aiguilles : (fichier, largeur, longueur vers la pointe, longueur de queue)
-# Aiguilles « glaive » : étroites au centre, s'élargissant jusqu'aux 2/3 puis pointe effilée.
-HOUR = ("hand_hour", 26, 140, 20)
-MINUTE = ("hand_minute", 22, 207, 20)    # pointe juste avant les index (r = 211)
+# Aiguilles « bâton » : largeur constante de l'axe jusqu'à la pointe, terminées en pointe.
+HOUR = ("hand_hour", 18, 140, 20)
+MINUTE = ("hand_minute", 14, 207, 20)    # pointe juste avant les index (r = 211)
 SECOND = ("hand_second", 14, 208, 42)
 HAND_FRAME = 3.6        # épaisseur du métal autour de la luminescence (px du canevas)
 HAND_LUME_START = 24    # la luminescence commence à cette distance de l'axe
@@ -134,22 +134,23 @@ def hand_image(width: int, tip: int, tail: int, kind: str) -> Image.Image:
     d = ImageDraw.Draw(img)
     W, H = width * scale, h * scale
     if kind == "lume":
-        # Aiguille glaive en métal sombre, remplie de matière luminescente, avec halo
+        # Aiguille bâton (largeur constante, bout en pointe) en métal sombre,
+        # remplie de matière luminescente, avec halo
         P = GLOW_PAD * scale
         Wt, Ht = W + 2 * P, H + 2 * P
         cx, py = Wt / 2, P + tip * scale          # axe de rotation
-        hm = W / 2                                 # demi-largeur maximale
-        hb = hm * 0.42                             # demi-largeur à la base
+        hm = W / 2                                 # demi-largeur (constante)
         L = tip * scale
+        point = W * 1.15                           # longueur de la pointe
         outer = Image.new("L", (Wt, Ht), 0)
         od = ImageDraw.Draw(outer)
         od.polygon([
-            (cx - hb, py - 6 * scale), (cx - hm, py - 0.70 * L), (cx, py - L),
-            (cx + hm, py - 0.70 * L), (cx + hb, py - 6 * scale),
+            (cx - hm, py), (cx - hm, py - L + point), (cx, py - L),
+            (cx + hm, py - L + point), (cx + hm, py),
         ], fill=255)
-        tw = hb * 0.75                             # queue
+        tw = hm * 0.6                              # queue
         od.rounded_rectangle((cx - tw, py - 8 * scale, cx + tw, py + tail * scale), radius=tw, fill=255)
-        hub = 8 * scale                            # moyeu
+        hub = 9 * scale                            # moyeu
         od.ellipse((cx - hub, py - hub, cx + hub, py + hub), fill=255)
         b = int(HAND_FRAME * scale)
         lume = outer.filter(ImageFilter.MinFilter(2 * b + 1))

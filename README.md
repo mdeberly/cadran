@@ -14,7 +14,7 @@ L'APK de la montre est aussi embarqué dans l'app téléphone (bouton « Envoyer
 ## Le cadran
 
 - Analogique, chiffres arabes 1 à 12 en police arrondie (Quicksand semi‑grasse)
-- Aiguilles « glaive » (étroites au centre, pointe effilée), trotteuse en métal sombre très fin, seule sa flèche est luminescente
+- Aiguilles « bâton » de largeur constante terminées en pointe, trotteuse en métal sombre très fin, seule sa flèche est luminescente
 - Chiffres et aiguilles heures/minutes bleu luminescent avec halo, sertis d'un contour métallique sombre biseauté
 - Fond noir « tapisserie » : grille de petits carrés en relief pyramidal séparés par des sillons
 - Chiffres repoussés au plus près du bord, sans index des heures ; graduations des minutes en bleu luminescent
