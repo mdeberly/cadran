@@ -303,6 +303,63 @@ GOLD_STOPS = [(0.0, (250, 226, 160)), (0.45, (214, 168, 88)), (1.0, (128, 86, 32
 GOLD_LIGHT, GOLD_DARK = (255, 240, 196), (78, 50, 14)
 
 
+PLATE_RGB = (17, 17, 19)            # métal noir mat
+PLATE_PAD_X, PLATE_PAD_Y = 22, 6    # marges autour du texte (place pour les vis)
+SCREW_R = 3.3
+
+
+def plate_layer(N, scale, box, screw_angles=(35, -20)):
+    """Plaque de métal noir mat vissée au cadran par deux vis dorées."""
+    x0, y0, x1, y1 = [v * scale for v in box]
+    rad = 3 * scale
+    layer = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    mask = Image.new("L", (N, N), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((x0, y0, x1, y1), rad, fill=255)
+    # ombre portée sur le cadran
+    sh = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    sh.putalpha(mask.filter(ImageFilter.GaussianBlur(1.6 * scale)).point(lambda v: int(v * 0.95)))
+    layer.alpha_composite(sh, (int(1.0 * scale), int(1.6 * scale)))
+    # corps mat : léger dégradé vertical + grain fin
+    body = _vertical_gradient((N, N), int(y0), int(y1),
+                              [(0.0, (26, 26, 29)), (0.5, PLATE_RGB), (1.0, (12, 12, 14))]).convert("RGBA")
+    rng = np.random.default_rng(7)
+    noise = rng.normal(0, 3.0, (N, N)).astype(np.int16)
+    arr = np.asarray(body).astype(np.int16)
+    arr[..., :3] = np.clip(arr[..., :3] + noise[..., None], 0, 255)
+    body = Image.fromarray(arr.astype(np.uint8), "RGBA")
+    body.putalpha(mask)
+    layer.alpha_composite(body)
+    # biseau : arête claire en haut, sombre en bas
+    k = int(1.0 * scale)
+    for color, m, f in (
+        ((92, 94, 100), ImageChops.subtract(mask, _shift(mask, k, k)), 0.75),
+        ((0, 0, 0), ImageChops.subtract(mask, _shift(mask, -k, -k)), 0.9),
+    ):
+        edge = Image.new("RGBA", (N, N), color + (0,))
+        edge.putalpha(m.point(lambda v, f=f: int(v * f)))
+        layer.alpha_composite(edge)
+    # vis dorées aux extrémités latérales
+    cy = (y0 + y1) / 2
+    r = SCREW_R * scale
+    for cx, ang in ((x0 + 9 * scale, screw_angles[0]), (x1 - 9 * scale, screw_angles[1])):
+        sm = Image.new("L", (N, N), 0)
+        ImageDraw.Draw(sm).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+        ssh = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+        ssh.putalpha(sm.filter(ImageFilter.GaussianBlur(0.8 * scale)))
+        layer.alpha_composite(ssh, (int(0.6 * scale), int(0.9 * scale)))
+        g = _vertical_gradient((N, N), int(cy - r), int(cy + r), GOLD_STOPS).convert("RGBA")
+        g.putalpha(sm)
+        layer.alpha_composite(g)
+        hi = Image.new("RGBA", (N, N), GOLD_LIGHT + (0,))
+        hi.putalpha(ImageChops.subtract(sm, _shift(sm, int(0.7 * scale), int(0.7 * scale))).point(lambda v: int(v * 0.8)))
+        layer.alpha_composite(hi)
+        d = ImageDraw.Draw(layer)
+        a = math.radians(ang)
+        dx, dy = math.cos(a) * r * 0.82, math.sin(a) * r * 0.82
+        d.line((cx - dx, cy - dy, cx + dx, cy + dy), fill=(70, 44, 12, 255), width=int(0.9 * scale))
+    return layer
+
+
 def _text_mask(size_px: int, text: str, font: ImageFont.FreeTypeFont, cx: float, cy: float) -> Image.Image:
     m = Image.new("L", (size_px, size_px), 0)
     d = ImageDraw.Draw(m)
@@ -366,6 +423,22 @@ def dial_text_image() -> Image.Image:
         else:
             l, t, r, b = d.textbbox((0, 0), text, font=font)
             d.text((C * scale - (l + r) / 2, y * scale - (t + b) / 2), text, font=font, fill=TEXT_RGB + (255,))
+
+    # Plaques vissées sous « 1986 » et « CHRONOMÈTRE AUTOMATIQUE »
+    d0 = ImageDraw.Draw(img)
+    yf = fonts(YEAR_FONT, YEAR_SIZE)
+    l, t, r, b = d0.textbbox((0, 0), YEAR_TEXT, font=yf)
+    yw, yh = (r - l) / scale, (b - t) / scale
+    img.alpha_composite(plate_layer(N, scale, (C - yw / 2 - PLATE_PAD_X, YEAR_Y - yh / 2 - PLATE_PAD_Y,
+                                               C + yw / 2 + PLATE_PAD_X, YEAR_Y + yh / 2 + PLATE_PAD_Y), (40, -25)))
+    lf = fonts(LOWER_FONT, LOWER_SIZE)
+    lw = max(sum(d0.textlength(ch, font=lf) for ch in line) + 0.6 * scale * (len(line) - 1)
+             for line in LOWER_LINES) / scale
+    l, t, r, b = d0.textbbox((0, 0), "H", font=lf)
+    lh = (b - t) / scale
+    ly0 = LOWER_Y - lh / 2 - PLATE_PAD_Y - 1
+    ly1 = LOWER_Y + (len(LOWER_LINES) - 1) * LOWER_GAP + lh / 2 + PLATE_PAD_Y + 1
+    img.alpha_composite(plate_layer(N, scale, (C - lw / 2 - PLATE_PAD_X, ly0, C + lw / 2 + PLATE_PAD_X, ly1), (-30, 55)))
 
     printed(YEAR_TEXT, YEAR_FONT, YEAR_SIZE, YEAR_Y)
     for i, line in enumerate(LOWER_LINES):

@@ -20,7 +20,7 @@ L'APK de la montre est aussi embarqué dans l'app téléphone (bouton « Envoyer
 - 12 index des heures en acier appliqués en relief contre le bord (biseau, ombre portée, insert luminescent sur la moitié côté bord) ; graduations des minutes en bleu luminescent
 - Guichet jour + date à 3 heures, contre le chiffre 3 : cadre acier sombre à deux ouvertures séparées par un pont, disque noir imprimé en Bodoni blanc tamisé (« SAM » | « 5 »), ombre du cadran sur le disque et reflet du verre
 - Guichet météo à 9 heures, en regard du guichet date : deux disques séparés par un pont, icône de la météo actuelle (soleil/lune, nuages, pluie, neige, orage, brouillard, vent…) et température en Bodoni (« 12° ») ; « –– » si la montre n'a pas de données météo. Nécessite Wear OS 5 (One UI 6 Watch ou plus récent)
-- Inscriptions : monogramme doré appliqué « M.D. » et « 1986 » sous le 12, « CHRONOMÈTRE / AUTOMATIQUE » au-dessus du 6
+- Inscriptions : monogramme doré appliqué « M.D. » et « 1986 » sous le 12, « CHRONOMÈTRE / AUTOMATIQUE » au-dessus du 6 — inscriptions sur plaques en métal noir mat vissées par deux vis dorées
 - Uniquement heures, minutes, secondes : aucune complication
 - Personnalisable sur la montre ou dans Galaxy Wearable :
   - 4 fonds (tapisserie noire, noir, graphite, bleu nuit)
