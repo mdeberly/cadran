@@ -295,17 +295,17 @@ def numerals_image() -> Image.Image:
 # « CHRONOMÈTRE / AUTOMATIQUE » en bas
 # --------------------------------------------------------------------------
 MONOGRAM_TEXT, MONOGRAM_FONT, MONOGRAM_SIZE, MONOGRAM_Y = "M.D.", "GreatVibes-Regular.ttf", 44, 118
-YEAR_TEXT, YEAR_FONT, YEAR_SIZE, YEAR_Y = "1986", "Saira-BoldItalic.ttf", 17, 158
+YEAR_TEXT, YEAR_FONT, YEAR_SIZE, YEAR_Y = "1986", "Saira-BoldItalic.ttf", 20, 158
 LOWER_LINES = ["CHRONOMÈTRE", "AUTOMATIQUE"]
-LOWER_FONT, LOWER_SIZE, LOWER_Y, LOWER_GAP = "Michroma-Regular.ttf", 12.5, 290, 19
+LOWER_FONT, LOWER_SIZE, LOWER_Y, LOWER_GAP = "Michroma-Regular.ttf", 12.5, 296, 19
 TEXT_RGB = (184, 182, 176)          # blanc tamisé, comme le guichet
 GOLD_STOPS = [(0.0, (250, 226, 160)), (0.45, (214, 168, 88)), (1.0, (128, 86, 32))]
 GOLD_LIGHT, GOLD_DARK = (255, 240, 196), (78, 50, 14)
 
 
 PLATE_RGB = (17, 17, 19)            # métal noir mat
-PLATE_PAD_X, PLATE_PAD_Y = 22, 6    # marges autour du texte (place pour les vis)
-SCREW_R = 3.3
+PLATE_PAD_X, PLATE_PAD_Y = 25, 6    # marges autour du texte (place pour les vis)
+SCREW_R = 4.3
 
 
 def plate_layer(N, scale, box, screw_angles=(35, -20)):
@@ -341,7 +341,7 @@ def plate_layer(N, scale, box, screw_angles=(35, -20)):
     # vis dorées aux extrémités latérales
     cy = (y0 + y1) / 2
     r = SCREW_R * scale
-    for cx, ang in ((x0 + 9 * scale, screw_angles[0]), (x1 - 9 * scale, screw_angles[1])):
+    for cx, ang in ((x0 + 10.5 * scale, screw_angles[0]), (x1 - 10.5 * scale, screw_angles[1])):
         sm = Image.new("L", (N, N), 0)
         ImageDraw.Draw(sm).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
         ssh = Image.new("RGBA", (N, N), (0, 0, 0, 0))
